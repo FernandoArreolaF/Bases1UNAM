@@ -1,0 +1,46 @@
+# Levanta la base con los scripts cargados y el dashboard:
+#   docker compose up -d
+# Dashboard en el puerto 8501. PostgreSQL solo escucha en 127.0.0.1:5432,
+# para que en un servidor no quede abierta a Internet.
+# Los scripts de initdb solo corren cuando el volumen está vacío,
+# para volver a cargarlos: docker compose down -v
+
+services:
+  base_de_datos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: papeleria
+      POSTGRES_USER: papeleria
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-papeleria}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./Scripts/ddl_proyecto_papeleria.sql:/docker-entrypoint-initdb.d/1_ddl.sql:ro
+      - ./Scripts/programacion_proyecto_papeleria.sql:/docker-entrypoint-initdb.d/2_programacion.sql:ro
+      - ./Scripts/dml_proyecto_papeleria.sql:/docker-entrypoint-initdb.d/3_dml.sql:ro
+      - ./Scripts/pruebas_proyecto_papeleria.sql:/pruebas/pruebas_proyecto_papeleria.sql:ro
+      - datos_papeleria:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U papeleria -d papeleria"]
+      interval: 5s
+      retries: 10
+
+  dashboard:
+    image: python:3.12-slim
+    working_dir: /app
+    volumes:
+      - ./Dashboard:/app:ro
+    environment:
+      PGHOST: base_de_datos
+      PGDATABASE: papeleria
+      PGUSER: papeleria
+      PGPASSWORD: ${POSTGRES_PASSWORD:-papeleria}
+    command: sh -c "pip install --no-cache-dir -q -r requirements.txt && streamlit run dashboard.py --server.address 0.0.0.0 --server.headless true"
+    ports:
+      - "8501:8501"
+    depends_on:
+      base_de_datos:
+        condition: service_healthy
+
+volumes:
+  datos_papeleria:

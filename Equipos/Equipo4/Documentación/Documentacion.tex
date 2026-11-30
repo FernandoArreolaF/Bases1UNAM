@@ -1,0 +1,718 @@
+\RequirePackage{fix-cm}
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage[top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+
+\usepackage[sfdefault]{FiraSans}
+\usepackage{FiraMono}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\spanishdecimal{.}
+
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{multicol}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{amsmath,mathtools,amsfonts,amssymb}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage[normalem]{ulem}
+\usepackage{listings}
+\usepackage{longtable}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\interfootnotelinepenalty=10000
+\usepackage[bottom]{footmisc}
+
+\setlength{\parindent}{0in}
+\setlength{\headheight}{15pt}
+
+\definecolor{unamblue}{RGB}{0,51,102}
+\definecolor{unamgold}{RGB}{153,126,48}
+\definecolor{myred}{HTML}{911010}
+\definecolor{myblue}{HTML}{142966}
+
+\hypersetup{
+	colorlinks=false,
+	pdfborder={0 0 0}
+}
+
+\lstset{
+	language=SQL,
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{myblue}\bfseries,
+	commentstyle=\color{gray},
+	stringstyle=\color{myred},
+	numbers=left,
+	numberstyle=\tiny\color{gray},
+	breaklines=true,
+	frame=single,
+	showstringspaces=false,
+	tabsize=4,
+	extendedchars=true,
+	literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1
+}
+
+
+% Recursos externos: busca primero en la estructura del repositorio,
+% luego en la carpeta actual. Si faltan, conserva el documento compilable.
+\newcommand{\ImagenPendiente}[2]{%
+  \fbox{\parbox[c][#1][c]{0.88\linewidth}{\centering\small
+    Imagen pendiente\\[2pt]\texttt{\detokenize{#2}}}}%
+}
+\newcommand{\LogoSeguro}[1]{%
+  \IfFileExists{#1.pdf}{\includegraphics[width=\textwidth]{#1.pdf}}{%
+    \fbox{\parbox[c][1.6cm][c]{0.8\linewidth}{\centering\scriptsize Logo}}}%
+}
+\newcommand{\DiagramaSeguro}[2]{%
+  \IfFileExists{#1}{\includegraphics[width=\textwidth]{#1}}{%
+    \IfFileExists{#2}{\includegraphics[width=\textwidth]{#2}}{%
+      \IfFileExists{capturas/#2}{\includegraphics[width=\textwidth]{capturas/#2}}{%
+        \ImagenPendiente{3cm}{#2}}}}%
+}
+\newcommand{\CodigoPapeleria}[2]{%
+  \IfFileExists{../Scripts/programacion_proyecto_papeleria.sql}{%
+    \lstinputlisting[firstline=#1,lastline=#2]{../Scripts/programacion_proyecto_papeleria.sql}}{%
+    \IfFileExists{Scripts/programacion_proyecto_papeleria.sql}{%
+      \lstinputlisting[firstline=#1,lastline=#2]{Scripts/programacion_proyecto_papeleria.sql}}{%
+      \IfFileExists{programacion_proyecto_papeleria.sql}{%
+        \lstinputlisting[firstline=#1,lastline=#2]{programacion_proyecto_papeleria.sql}}{%
+        \par\noindent\fbox{\parbox{0.92\linewidth}{\small
+          C\'odigo SQL pendiente: l\'ineas #1--#2 de\\
+          \texttt{\detokenize{programacion_proyecto_papeleria.sql}}.}}\par}}}%
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\small Bases de Datos | Equipo 04}
+\fancyhead[R]{\small Proyecto Final}
+\fancyfoot[R]{\small\thepage}
+\fancyfoot[L]{\small Equipo 04}
+
+\begin{document}
+	
+	
+	\thispagestyle{empty}
+	
+	\begin{center}
+		
+		\vspace{0.8cm}
+		
+		\begin{minipage}{0.125\textwidth}
+			\centering
+			\LogoSeguro{UNAM}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.7\textwidth}
+			\centering
+			{\fontsize{16}{18}\selectfont
+				\textbf{UNIVERSIDAD NACIONAL AUTÓNOMA DE MÉXICO}\\
+				\vspace{0.3cm}
+				\textbf{FACULTAD DE INGENIERÍA}\\
+				\vspace{0.3cm}
+				\textbf{BASES DE DATOS}\\
+				\vspace{0.3cm}
+				\textbf{SEMESTRE 2027-1}
+			}
+		\end{minipage}
+		\hfill
+		\begin{minipage}{0.125\textwidth}
+			\centering
+			\LogoSeguro{UNAM_INGENIERIA}
+		\end{minipage}
+		
+		\vspace{1.5cm}
+		
+		\rule{\textwidth}{1.5pt}
+		
+		\vspace{1.5cm}
+		
+		{\fontsize{18}{20}\selectfont
+			\textbf{PROYECTO FINAL}\\
+			\vspace{0.5cm}
+			\textbf{Papelería}
+		}
+		
+		\vspace{1.5cm}
+		
+		{\fontsize{13}{16}\selectfont
+			\begin{tabular}{l l}
+				
+				\textbf{PROFESOR} &
+				\textit{Ing. Fernando Arreola Franco} \\[0.5cm]
+				
+				\textbf{INTEGRANTES} &
+				\textit{Arzate Ríos Adrián Axel} \\[0.15cm]
+				
+				& \textit{Basilio Illescas Andrés} \\[0.15cm]
+				
+				& \textit{Cruz Macedo Samuel Santiago} \\[0.15cm]
+				
+				& \textit{Díaz Díaz Mario} \\[0.15cm]
+				
+				& \textit{Ferrer Cordero José Manuel} \\[0.15cm]
+				
+				& \textit{García Olvera José Ignacio} \\[0.5cm]
+				
+				\textbf{GRUPO} &
+				\textit{01} \\[0.3cm]
+				
+				\textbf{EQUIPO} &
+				\textit{04} \\[0.3cm]
+				
+				\textbf{FECHA DE ENTREGA} &
+				\textit{30 de noviembre de 2026}
+				
+			\end{tabular}
+		}
+		
+		\vfill
+		
+		{\fontsize{12}{14}\selectfont
+			Ciudad Universitaria, CDMX
+		}
+		
+	\end{center}
+	
+	
+	\newpage
+	\tableofcontents
+	\newpage
+	
+	
+	\section{Introducción}
+
+	\subsection*{Análisis del problema}
+
+	Una cadena de papelerías vende regalos, artículos de papelería, impresiones y recargas telefónicas. Hoy no tiene en un solo lugar los datos de sus proveedores, sus clientes, su inventario y sus ventas, y quiere un sistema que además de guardarlos haga cumplir varias reglas del negocio. Al revisar los requerimientos encontramos dos tipos de pedidos. Unos son de almacenamiento: qué datos guardar de cada proveedor, cliente, producto y venta. Los otros son de comportamiento y le tocan a la base de datos misma: descontar el stock con cada venta y cancelarla si el producto se agota, avisar cuando quedan menos de tres piezas, mantener los totales, generar el folio \texttt{VENT-001} y calcular la ganancia de un día o de un periodo.
+
+	\subsection*{Objetivos}
+
+	El objetivo general es entregar a la cadena una base de datos en PostgreSQL normalizada y consistente, junto con un dashboard para consultar sus ventas. Los objetivos particulares son:
+
+	\begin{itemize}
+		\item Diseñar el modelo entidad relación y el modelo relacional, y normalizarlo hasta la tercera forma normal, considerando las excepciones justificadas en el diseño.
+		\item Programar en PL/pgSQL las reglas del negocio: stock, alerta, totales, folio, factura, ventas por periodo, stock bajo y utilidad.
+		\item Construir un dashboard con los ingresos por día contra la ganancia real, el top 10 de productos y los productos agotados o por agotarse.
+		\item Probar cada regla con pruebas automáticas y dejar el sistema listo para instalarse en otra computadora o en la nube.
+	\end{itemize}
+
+	\subsection*{Solución propuesta}
+
+	La solución tiene dos partes. La primera es el diseño: el modelo entidad relación en Draw.io, el modelo relacional en ER/Studio, el análisis de dependencias funcionales y la normalización, con las dos excepciones que se explican en la sección \ref{sec:diseno}. Con ese diseño escribimos cuatro scripts de SQL: creación de la base y las tablas, programación (disparadores, funciones, vistas e índices), datos de prueba y pruebas automáticas. La segunda parte es un dashboard en Python con Streamlit que toma sus cifras de las vistas y funciones de la base, por lo que las reglas del negocio están escritas una sola vez. Para desarrollo se levanta todo con Docker Compose, y para el cliente la base y el dashboard se publican en dos servicios en la nube.
+
+	\newpage
+
+	\section{Plan de trabajo}
+
+	Las fases siguieron el orden del diseño de una base de datos, y cada una partió de lo que dejó la anterior. Trabajamos sobre el repositorio de GitHub del equipo y la documentación se redactó en Overleaf.
+
+	\begin{longtable}{p{2.6cm} p{5.2cm} p{8.2cm}}
+		\toprule
+		\textbf{Fecha} & \textbf{Actividad} & \textbf{Resultado} \\
+		\midrule
+		\endhead
+		25 de noviembre & Análisis de requerimientos y primer MER & Lista de entidades, atributos y relaciones, y primera versión del diagrama en Draw.io. \\
+		26 de noviembre & Estructura del documento & Portada y esqueleto del documento en LaTeX. \\
+		28 de noviembre & Modelo relacional, correcciones al MER, dependencias funcionales y normalización & MR en ER/Studio, diagrama de dependencias y sección de diseño de este documento. \\
+		28 de noviembre & Script de creación y datos iniciales & Tablas, restricciones, disparadores de totales y primeros datos de prueba. \\
+		29 de noviembre & Programación en la base, datos para el dashboard, pruebas y despliegue & Disparadores de stock, alerta, folio y correos obligatorios, vistas, funciones, índices, 34 ventas de prueba, 29 pruebas automáticas, dashboard y archivo de Docker Compose. \\
+		30 de noviembre & Integración y entrega & Documento final, presentación y ensayo de la exposición. \\
+		\bottomrule
+	\end{longtable}
+
+	\subsection*{Herramientas y por qué las elegimos}
+
+	Estas son las herramientas que usamos y el motivo de cada elección.
+
+	\begin{longtable}{p{3.2cm} p{3.6cm} p{9.2cm}}
+		\toprule
+		\textbf{Herramienta} & \textbf{Uso} & \textbf{Por qué} \\
+		\midrule
+		\endhead
+		PostgreSQL 16 & Motor de la base de datos & El enunciado pide resolver los requerimientos con PL/pgSQL. Además ofrece disparadores de restricción diferidos, que usamos para lanzar la alerta de stock al confirmar la venta y para exigir un correo por cliente, y secuencias para el folio \texttt{VENT}. \\
+		Draw.io & Modelo entidad relación & Es gratuito, corre en el navegador y tiene las figuras de la notación de Chen. Su archivo es texto, así que GitHub muestra qué cambió entre una versión del MER y la siguiente. \\
+		ER/Studio & Modelo relacional & Es la herramienta que usamos en el curso. Deja definir llaves, tipos de dato y restricciones \texttt{CHECK} en el mismo modelo, y de ahí salió la estructura del script de creación. \\
+		GitHub & Repositorio del equipo & Lo pide el enunciado. Cada integrante subió su parte en commits pequeños, y el historial deja ver quién hizo cada pieza y en qué orden. \\
+		Overleaf & Redacción del documento & El documento tenía que ser en LaTeX y lo escribimos entre seis personas. En Overleaf varios editan a la vez y todos ven el mismo PDF compilado. \\
+		Docker Compose & Entorno de desarrollo y pruebas & Con un archivo y un comando se levanta PostgreSQL con los cuatro scripts cargados en orden, junto con el dashboard. Todo el equipo trabajó con la misma versión de la base, y cualquiera puede reproducir el sistema en otra computadora sin instalar PostgreSQL ni Python. \\
+		Neon & Base de datos en la nube & Es PostgreSQL administrado, por lo que los mismos scripts corren sin cambios. Su plan gratuito alcanza para este volumen de datos, cifra las conexiones con TLS y no hay que mantener un servidor. Cuando no recibe consultas se suspende y vuelve a responder en segundos con la siguiente. \\
+		Python y Streamlit & Dashboard & Streamlit arma una página web a partir de un archivo de Python, sin escribir HTML ni JavaScript, y el dashboard quedó en unas cien líneas. \\
+		Streamlit Community Cloud & Publicación del dashboard & Publica la aplicación gratis directamente desde el repositorio de GitHub y guarda los datos de conexión como secretos, fuera del código. \\
+		Altair & Gráficas & Las gráficas se describen de forma declarativa. Así fue sencillo poner, para cada día, la barra del monto vendido junto a la de la ganancia. \\
+		psycopg & Conexión de Python con PostgreSQL & Es la biblioteca de referencia para PostgreSQL en Python. Lee las variables de entorno estándar (\texttt{PGHOST}, \texttt{PGUSER}, etc.), de modo que el mismo código se conecta a Docker o a Neon sin modificarse. \\
+		\bottomrule
+	\end{longtable}
+
+	Separamos la base y el dashboard en dos servicios a propósito. Las reglas del negocio viven en la base, y el dashboard solo consulta vistas y funciones. Si mañana la cadena quisiera otro proveedor para la base, o un servidor propio, bastaría con cambiar los datos de conexión del dashboard.
+
+	\subsection*{Cómo se desarrolló la solución}
+
+	Primero leímos los requerimientos y separamos lo que había que guardar de lo que la base tenía que hacer por sí sola. Con lo primero salió el MER en Draw.io, que después pasamos al modelo relacional en ER/Studio. Antes de escribir una sola tabla revisamos las dependencias funcionales y normalizamos, y en esa revisión quitamos la columna de utilidad. Luego vino el script de creación, seguido de la programación: cada requerimiento de comportamiento se volvió un disparador, una función o una vista. Ahí se fue la mayor parte del tiempo. En paralelo armamos los datos de prueba, que crecieron hasta 34 ventas para que el dashboard tuviera algo que mostrar. Las 29 pruebas automáticas se escribieron contra esos mismos datos, y cada vez que alguien cambiaba un script las volvíamos a correr en Docker. El dashboard llegó al final, cuando las vistas ya estaban probadas. Por último publicamos la base en Neon, corrimos ahí las 29 pruebas y conectamos el dashboard publicado en Streamlit Community Cloud.
+
+	\newpage
+	
+	\subsection*{Participación de cada integrante}
+
+\begin{itemize}
+    \item \textbf{Arzate Ríos Adrián Axel}: análisis de requerimientos, modelo entidad-relación extendido (MERE) y modelo relacional (MR).
+
+    \item \textbf{Basilio Illescas Andrés}: normalización de la base de datos, presentación y desarrollo del dashboard.
+
+    \item \textbf{Cruz Macedo Samuel Santiago}: desarrollo del dashboard y diagrama de dependencias funcionales.
+
+    \item \textbf{Díaz Díaz Mario}: elaboración, integración y compilación de la documentación; diseño de la presentación.
+
+    \item \textbf{Ferrer Cordero José Manuel}: DML, carga de datos, vistas, funciones y disparadores para el control de stock, alertas, generación de folios y validación de correos y teléfonos.
+
+    \item \textbf{García Olvera José Ignacio}: DDL, creación de la base de datos, tablas, restricciones de integridad, índices y disparadores para el cálculo del total por artículo y del total de venta.
+\end{itemize}
+	
+	\newpage
+	
+	\section{Diseño}\label{sec:diseno}
+
+	\subsection{Modelo entidad relación}
+
+	El modelo conceptual se hizo en Draw.io con notación de Chen (figura \ref{fig:mer}). Tiene cuatro entidades fuertes: PROVEEDOR, PRODUCTO, CLIENTE y VENTA. PROVEEDOR y PRODUCTO se unen con la relación M:M \textit{surte}, PRODUCTO y VENTA con la relación M:M \textit{incluye}, y cada VENTA la realiza un solo CLIENTE. VENTA se identifica con \textit{id\_venta} y guarda \textit{num\_venta} como atributo único.
+
+	Los teléfonos del proveedor y los correos del cliente son atributos multivaluados. Se pide al menos un teléfono por proveedor y al menos un correo por cliente. Los domicilios y el nombre del cliente son atributos compuestos, y en el nombre los apellidos son opcionales. \textit{utilidad}, \textit{total\_venta} y \textit{total\_por\_articulo} aparecen como derivados. Los regalos, artículos de papelería, impresiones y recargas forman una jerarquía total y exclusiva de PRODUCTO, con \textit{tipo\_producto} como discriminante: un artículo solo existe en esa jerarquía si tiene su registro en el inventario.
+
+	La relación \textit{incluye} guarda la cantidad vendida, el precio unitario y el costo unitario de cada artículo en esa venta. Los dos últimos son una copia de \textit{precio\_venta} y \textit{precio\_compra} del producto al momento de vender, de modo que un cambio de precio posterior no altera las ventas ya registradas ni la ganancia calculada sobre ellas.
+
+	Las cardinalidades se escriben como (mín,máx) y se leen hacia el otro lado de la relación. En las relaciones, un mínimo de 1 indica participación total. En la jerarquía, la participación total se marca con línea doble. La flecha hacia CLIENTE en \textit{realiza} señala el lado uno de la relación y la marca sobre el conector de un atributo indica que es único, como en \textit{codigo\_barras}, \textit{rfc} y \textit{num\_venta}. La letra \textit{d} en la jerarquía indica una especialización disjunta.
+
+	\begin{figure}[H]
+		\centering
+		\DiagramaSeguro{../Modelado/MER/PapeleriaProyecto_Equipo4.png}{PapeleriaProyecto_Equipo4.png}
+		\caption{Modelo entidad relación de la papelería.}
+		\label{fig:mer}
+	\end{figure}
+
+	\newpage
+	
+	\subsection{Modelo relacional}
+
+	El modelo relacional se hizo en ER/Studio con notación \textit{crow's foot} (figura \ref{fig:mr}). Las marcas que acompañan a algunos nombres de columna indican una llave única (UK), una restricción \texttt{CHECK} (CK) o un valor calculado (C). Son anotaciones del diagrama y no forman parte del nombre de la columna (ver la sección \ref{sec:decisiones}).
+
+	\begin{figure}[H]
+		\centering
+		\DiagramaSeguro{../Modelado/MR/PapeleriaProyecto_Equipo4.jpg}{PapeleriaProyecto_Equipo4.jpg}
+		\caption{Modelo relacional de la papelería.}
+		\label{fig:mr}
+	\end{figure}
+
+	Al pasar del modelo conceptual al relacional se tomaron estas decisiones:
+
+	\begin{itemize}
+		\item Los dos multivaluados pasaron a ser tablas con llave compuesta, TELEFONO\_PROVEEDOR y EMAIL\_CLIENTE.
+		\item Las dos relaciones M:M quedaron como las tablas intermedias SURTE e INCLUYE.
+		\item Los subtipos de la jerarquía no tienen atributos propios, así que se integraron en PRODUCTO y se distinguen por \textit{tipo\_producto} (1 regalo, 2 papelería, 3 impresión y 4 recarga).
+		\item \textit{utilidad} no se guarda como columna; la obtiene una función a partir del código de barras.
+		\item VENTA usa \textit{id\_venta} como llave primaria y conserva \textit{num\_venta}, con formato \texttt{VENT-}, como llave única.
+	\end{itemize}
+
+	El esquema resultante es el siguiente, con la llave primaria subrayada y las llaves foráneas en cursiva:
+
+	\begin{itemize}
+		\item PROVEEDOR(\uline{id\_proveedor}, razon\_social, nombre\_prov, calle, numero, colonia, cp, estado)
+		\item TELEFONO\_PROVEEDOR(\uline{telefono}, \uline{\textit{id\_proveedor}})
+		\item CLIENTE(\uline{id\_cliente}, rfc, nombre\_cliente, ap\_paterno, ap\_materno, calle, numero, colonia, cp, estado)
+		\item EMAIL\_CLIENTE(\uline{email}, \uline{\textit{id\_cliente}})
+		\item PRODUCTO(\uline{id\_producto}, codigo\_barras, fecha\_compra, nombre\_producto, marca, descripcion, precio\_compra, precio\_venta, stock, foto, tipo\_producto)
+		\item SURTE(\uline{\textit{id\_proveedor}}, \uline{\textit{id\_producto}})
+		\item VENTA(\uline{id\_venta}, num\_venta, fecha\_venta, total\_venta, \textit{id\_cliente})
+		\item INCLUYE(\uline{\textit{id\_producto}}, \uline{\textit{id\_venta}}, cantidad, precio\_unitario, costo\_unitario, total\_por\_articulo)
+	\end{itemize}
+
+	\subsection{Dependencias funcionales}
+
+	Se listan las dependencias no triviales de cada tabla. TELEFONO\_PROVEEDOR, EMAIL\_CLIENTE y SURTE no aparecen porque todas sus columnas forman parte de la llave. La figura \ref{fig:df} muestra las mismas dependencias en un diagrama hecho en Draw.io.
+
+	\begin{itemize}
+		\item PROVEEDOR: \(\text{id\_proveedor} \rightarrow\) razon\_social, nombre\_prov, calle, numero, colonia, cp, estado; \(\text{cp} \rightarrow \text{estado}\).
+		\item CLIENTE: \(\text{id\_cliente} \rightarrow\) rfc, nombre\_cliente, ap\_paterno, ap\_materno, calle, numero, colonia, cp, estado; \(\text{rfc} \rightarrow \text{id\_cliente}\) y \(\text{cp} \rightarrow \text{estado}\). El RFC identifica a un solo cliente, por lo que también es llave candidata.
+		\item PRODUCTO: \(\text{id\_producto} \rightarrow\) codigo\_barras, fecha\_compra, nombre\_producto, marca, descripcion, precio\_compra, precio\_venta, stock, foto, tipo\_producto; \(\text{codigo\_barras} \rightarrow \text{id\_producto}\).
+		\item VENTA: \(\text{id\_venta} \rightarrow\) num\_venta, fecha\_venta, total\_venta, id\_cliente; \(\text{num\_venta} \rightarrow \text{id\_venta}\).
+		\item INCLUYE: \(\{\text{id\_producto, id\_venta}\} \rightarrow\) cantidad, precio\_unitario, costo\_unitario; \(\{\text{cantidad},\allowbreak\ \text{precio\_unitario}\} \rightarrow\allowbreak \text{total\_por\_articulo}\).
+	\end{itemize}
+
+	\begin{figure}[H]
+		\centering
+		\DiagramaSeguro{../Modelado/MER/PapeleriaProyecto_Equipo4_DF.png}{PapeleriaProyecto_Equipo4_DF.png}
+		\caption{Diagrama de dependencias funcionales.}
+		\label{fig:df}
+	\end{figure}
+
+	Cada fila del diagrama corresponde a una tabla, con su llave primaria subrayada. La barra inferior parte de la llave primaria y llega a los atributos que esta determina. Arriba se dibujan las demás dependencias: las flechas que van de \textit{rfc}, \textit{codigo\_barras} y \textit{num\_venta} hacia la llave primaria marcan que esas columnas también son llaves candidatas. La flecha de \(\text{cp} \rightarrow \text{estado}\) es punteada porque es la dependencia transitiva que se decidió aceptar. En INCLUYE, \textit{id\_producto} e \textit{id\_venta} comparten una sola barra, lo que indica que el determinante es compuesto, y la flecha de \(\{\text{cantidad, precio\_unitario}\} \rightarrow \text{total\_por\_articulo}\) va discontinua y con punta hueca para distinguir un atributo derivado que se guarda en la tabla.
+
+	El precio y el costo unitarios dependen de la llave completa de INCLUYE. \textit{id\_producto} por sí solo no los determina, porque el precio de un producto cambia con el tiempo y dos ventas del mismo producto pueden tener precios distintos.
+
+	La dependencia \(\text{cp} \rightarrow \text{estado}\) de PROVEEDOR y CLIENTE aparece porque en México el código postal pertenece a un solo estado. El domicilio se trata como un atributo compuesto propio de cada proveedor o cliente y los requerimientos no piden un catálogo de códigos postales, así que se dejó dentro de su tabla, como se acepta en el curso.
+
+	La primera versión del modelo tenía \textit{utilidad} como columna de PRODUCTO, con la dependencia \(\{\text{precio\_venta, precio\_compra}\} \rightarrow \text{utilidad}\) entre columnas que no son llave. Esa dependencia transitiva rompía la tercera forma normal, por lo que la columna se eliminó.
+
+	\subsection{Normalización}
+
+	\subsubsection*{Primera forma normal}
+
+	Todas las columnas guardan un solo valor atómico. Los teléfonos y correos, que son multivaluados, quedaron en TELEFONO\_PROVEEDOR y EMAIL\_CLIENTE. El domicilio se separó en calle, número, colonia, código postal y estado, y el nombre del cliente en nombre, apellido paterno y apellido materno. Cada tabla tiene llave primaria y no hay grupos repetidos.
+
+	\subsubsection*{Segunda forma normal}
+
+	Solo puede haber dependencias parciales en las tablas con llave compuesta. TELEFONO\_PROVEEDOR, EMAIL\_CLIENTE y SURTE no tienen columnas fuera de la llave. En INCLUYE, la cantidad, el precio unitario y el costo unitario dependen del par producto y venta, y no de uno solo de ellos. El resto de las tablas tiene una llave primaria simple, así que todas están en segunda forma normal.
+
+	\subsubsection*{Tercera forma normal}
+
+	Al quitar \textit{utilidad} desaparece la dependencia transitiva de PRODUCTO. En el resto del esquema el lado izquierdo de cada dependencia es una llave candidata (\textit{id\_proveedor}, \textit{id\_cliente} o \textit{rfc}, \textit{id\_producto} o \textit{codigo\_barras}, \textit{id\_venta} o \textit{num\_venta}, y el par \textit{id\_producto}, \textit{id\_venta} en INCLUYE), con dos excepciones que se dejan a propósito. La primera es \(\text{cp} \rightarrow \text{estado}\) en PROVEEDOR y CLIENTE, explicada antes. La segunda es \(\{\text{cantidad, precio\_unitario}\} \rightarrow \text{total\_por\_articulo}\) en INCLUYE, ya que el total de cada renglón es \(\text{cantidad} \times \text{precio\_unitario}\). Fuera de estas dos, el esquema cumple la tercera forma normal.
+
+	\textit{total\_venta} no rompe la tercera forma normal, porque dentro de VENTA solo lo determinan llaves candidatas (\textit{id\_venta} o \textit{num\_venta}). Es un dato derivado: se obtiene sumando los \textit{total\_por\_articulo} de los renglones de INCLUYE que pertenecen a la venta, y se guarda como redundancia controlada.
+
+	\textit{total\_por\_articulo} y \textit{total\_venta} se guardan porque los requerimientos piden almacenarlos y actualizarlos con cada artículo vendido. El disparador de ventas los calcula y los mantiene consistentes, así que no se capturan a mano.
+
+	\subsection{Restricciones adicionales}
+
+	\begin{itemize}
+		\item Llaves únicas: \textit{codigo\_barras} en PRODUCTO, \textit{rfc} en CLIENTE y \textit{num\_venta} en VENTA.
+		\item Restricciones \texttt{CHECK}: \textit{num\_venta} con formato \texttt{VENT-}; \textit{stock} y \textit{total\_venta} mayores o iguales a cero, porque un producto agotado tiene stock cero y una venta vale cero mientras no tiene artículos; \textit{precio\_compra}, \textit{precio\_venta}, \textit{precio\_unitario}, \textit{costo\_unitario}, \textit{cantidad} y \textit{total\_por\_articulo} mayores que cero, porque un precio de cero sería un error de captura y dejaría sin sentido la utilidad y la ganancia; \textit{tipo\_producto} con uno de los valores 1, 2, 3 o 4. Para el tipo bastó un \texttt{CHECK} y no una tabla catálogo, porque los cuatro subtipos son fijos, no tienen atributos propios y agregar uno nuevo implicaría cambiar también los requerimientos.
+		\item \texttt{DEFAULT 0} en \textit{total\_venta}, porque la venta se inserta antes que sus renglones y el total se va acumulando. El folio \textit{num\_venta} no tiene valor por omisión: lo asigna un disparador (sección \ref{sec:folio}). \textit{total\_por\_articulo} no necesita valor por omisión, ya que el disparador lo calcula antes de guardar cada renglón.
+	\end{itemize}
+	
+	\newpage
+	
+\subsection{Decisiones para la implementación}\label{sec:decisiones}
+
+El diagrama de ER/Studio sirve como referencia del esquema, pero en tres puntos el script de PostgreSQL se aparta de lo que muestra.
+
+\subsubsection*{Tipo de dato de la foto}
+
+En el diagrama, \textit{foto} aparece como \texttt{VARBINARY(10)}. Con un límite de 10 bytes no cabe ni el encabezado de un archivo JPEG o PNG, y además \texttt{VARBINARY} no existe en PostgreSQL. El equivalente es \texttt{BYTEA}, un tipo binario de longitud variable que no exige fijar un tamaño máximo\footnote{\href{https://www.postgresql.org/docs/current/datatype-binary.html}{PostgreSQL: tipos de datos binarios.}}. Otra opción era guardar solo la ruta del archivo en una columna de texto, que deja la base más ligera pero hace que la imagen dependa de un archivo externo que puede moverse o borrarse sin que la base se entere. Como el requerimiento pide guardar la foto del producto, se eligió \texttt{BYTEA} para que la imagen quede dentro del mismo registro.
+
+\subsubsection*{Nombres de columna}
+
+Las marcas (UK), (CK) y (C) que el diagrama agrega a algunos nombres no pasan al script. En PostgreSQL, un identificador sin comillas solo admite letras, dígitos, guion bajo y signo de dólar, y debe empezar con letra o guion bajo. Un nombre como \texttt{num\_venta (UK)} solo sería válido entre comillas dobles, y entonces habría que escribirlo citado en cada consulta, vista y disparador\footnote{\href{https://www.postgresql.org/docs/current/sql-syntax-lexical.html\#SQL-SYNTAX-IDENTIFIERS}{PostgreSQL: sintaxis e identificadores SQL.}}. Por eso todas las columnas se escriben en minúsculas y en \textit{snake\_case}, sin espacios ni paréntesis. Con las restricciones pasa algo parecido: ER/Studio genera nombres como \texttt{PK1} o \texttt{cliente\_rfc\_uk}, y en el script se usan sufijos uniformes (\texttt{\_pk}, \texttt{\_uq}, \texttt{\_ck} y \texttt{\_fk}), que son los que aparecen en los mensajes de error.
+
+\subsubsection*{Formato de \textit{num\_venta}}
+
+La restricción del diagrama es \texttt{num\_venta LIKE 'VENT-\%'}. Como \texttt{\%} acepta cualquier cadena, incluso la vacía, pasarían valores como \texttt{VENT-} o \texttt{VENT-abc}. En el script se usa una expresión regular POSIX con el operador \texttt{\textasciitilde}\footnote{\href{https://www.postgresql.org/docs/current/functions-matching.html\#FUNCTIONS-POSIX-REGEXP}{PostgreSQL: expresiones regulares POSIX.}}:
+
+\begin{lstlisting}
+	CHECK (num_venta ~ '^VENT-[0-9]{3,}$')
+\end{lstlisting}
+
+Los anclajes \texttt{\textasciicircum} y \texttt{\$} obligan a que la expresión cubra la cadena completa. Así, el valor tiene que empezar con \texttt{VENT-} y terminar con tres dígitos o más, como \texttt{VENT-001} o \texttt{VENT-1250}. Cualquier letra o símbolo después del guion hace que la inserción falle.
+	
+	\newpage
+	
+	\section{Implementación}
+
+	La base se construye con cuatro scripts que están en la carpeta \texttt{Scripts} del repositorio y se ejecutan en este orden:
+
+	\begin{enumerate}
+		\item \texttt{ddl\_proyecto\_papeleria.sql}: crea la base \texttt{papeleria} si no existe, y sus tablas, llaves y restricciones.
+		\item \texttt{programacion\_proyecto\_papeleria.sql}: toda la programación de la base, es decir, disparadores, vistas, funciones e índices.
+		\item \texttt{dml\_proyecto\_papeleria.sql}: datos de prueba.
+		\item \texttt{pruebas\_proyecto\_papeleria.sql}: pruebas automáticas (sección \ref{sec:pruebas}).
+	\end{enumerate}
+
+	El orden importa. Si los datos se cargan antes que la programación, las ventas de prueba no descuentan stock y el inventario queda inconsistente con lo vendido.
+
+	\subsection{Totales por artículo y por venta}
+
+	Dos disparadores sobre INCLUYE mantienen los datos derivados. \texttt{trg\_total\_por\_articulo} se ejecuta antes de guardar cada renglón y escribe en él \(\text{cantidad} \times \text{precio\_unitario}\). Por correr antes de que PostgreSQL revise los \texttt{NOT NULL} y los \texttt{CHECK}, el \texttt{INSERT} puede omitir esa columna. \texttt{trg\_total\_venta} se ejecuta después de cada inserción, modificación o borrado y vuelve a sumar los renglones de la venta afectada. Recalcula la suma completa cada vez, así no se acumulan errores si un renglón cambia varias veces.
+
+	\CodigoPapeleria{15}{72}
+
+	\subsection{Al menos un correo por cliente y un teléfono por proveedor}
+
+	El requerimiento pide al menos un correo por cliente, y el diseño pide también al menos un teléfono por proveedor. Una llave foránea no alcanza para eso, porque obliga a que cada correo tenga un cliente pero no a que cada cliente tenga un correo. Se resolvió con disparadores de restricción (\texttt{CONSTRAINT TRIGGER}) diferidos\footnote{\url{https://www.postgresql.org/docs/current/sql-createtrigger.html}}. Al ser \texttt{DEFERRABLE INITIALLY DEFERRED}, la revisión ocurre al hacer \texttt{COMMIT}, y dentro de una transacción se puede insertar primero el cliente y después sus correos. Si al confirmar la transacción algún cliente no tiene correo, PostgreSQL la deshace completa.
+
+	La misma función se dispara cuando se borra o modifica un correo, para que tampoco se pueda quitar el último. Los teléfonos de PROVEEDOR funcionan igual con \texttt{fn\_proveedor\_con\_telefono}. A continuación se muestra la parte de los clientes.
+
+	\CodigoPapeleria{79}{106}
+
+	\subsection{Stock, cancelación de la venta y alerta}
+
+	El requerimiento pide que cada venta descuente el stock, que la transacción se aborte si el valor llega a cero y que se emita una alerta si la venta se completa pero quedan menos de tres piezas. Se interpretó de forma literal: una venta que dejaría el stock en cero o en negativo se rechaza, de modo que en la bodega siempre queda al menos una pieza de cada producto que se vende. El caso de vender más piezas de las que hay cae en la misma regla.
+
+	\texttt{fn\_stock\_incluye} se ejecuta antes de guardar un renglón de INCLUYE:
+
+	\begin{itemize}
+		\item Lee el producto con \texttt{SELECT ... FOR UPDATE}. El renglón del producto queda bloqueado hasta que termina la transacción, y otra caja que venda el mismo producto al mismo tiempo espera en vez de leer un stock que está por cambiar.
+		\item En una inserción copia \textit{precio\_venta} y \textit{precio\_compra} del producto a \textit{precio\_unitario} y \textit{costo\_unitario}. El renglón conserva el precio de ese día aunque el producto cambie de precio después. En una modificación vuelve a poner los precios con los que se vendió, de modo que tampoco se pueden alterar con un \texttt{UPDATE}.
+		\item Calcula el stock restante. Si es menor o igual a cero lanza una excepción con \texttt{RAISE EXCEPTION}, que deshace la transacción completa, incluidos los artículos de la misma venta que ya se habían guardado.
+		\item Si la venta pasa, guarda el nuevo stock.
+	\end{itemize}
+
+	Si se modifica la cantidad de un renglón solo se descuenta la diferencia, y si se borra, sus piezas regresan al stock. Cambiar el producto de un renglón no se permite: hay que borrarlo y agregar el nuevo, para que cada producto recupere o pierda sus propias piezas.
+
+	PostgreSQL ejecuta los disparadores \texttt{BEFORE} de una misma tabla en orden alfabético de nombre\footnote{\url{https://www.postgresql.org/docs/current/trigger-definition.html}}. \texttt{trg\_stock\_incluye} va antes que \texttt{trg\_total\_por\_articulo}, por lo que el total del renglón ya se calcula con el precio copiado del producto.
+
+	\CodigoPapeleria{147}{204}
+
+	La alerta va en un disparador aparte, \texttt{trg\_alerta\_stock}, que también es diferido. El requerimiento pide avisar si el pedido se completa, y una venta solo está completa cuando se confirma la transacción. Por eso el aviso se revisa al hacer \texttt{COMMIT}: para cada artículo vendido consulta el stock que quedó y, si es menor que tres, emite un \texttt{RAISE WARNING} con el nombre y el código de barras del producto. Si la venta se aborta, no sale ninguna alerta. El aviso llega al programa que hizo la venta y queda en la bitácora del servidor, y el mismo criterio alimenta \texttt{fn\_productos\_stock\_bajo} y el panel de alertas del dashboard.
+
+	\CodigoPapeleria{210}{230}
+
+	\subsection{Folio de la venta}\label{sec:folio}
+
+	\texttt{trg\_folio\_venta} se ejecuta antes de insertar o modificar una venta. Al insertar, arma el folio con la secuencia \texttt{venta\_seq}: el prefijo \texttt{VENT-} y el número con al menos tres dígitos, como \texttt{VENT-001}, \texttt{VENT-042} o \texttt{VENT-1000}. Si el \texttt{INSERT} trae un folio escrito a mano, se reemplaza, porque uno capturado así podría chocar después con el que genere la secuencia. Una vez guardado, el folio ya no se puede cambiar.
+
+	El mismo disparador impide capturar \textit{total\_venta} a mano. La función \texttt{pg\_trigger\_depth()} devuelve 1 cuando el \texttt{UPDATE} viene directo de una sentencia y 2 cuando lo lanza \texttt{trg\_total\_venta}, así que solo este último puede cambiar el total.
+
+	Una secuencia de PostgreSQL no regresa los números que entrega aunque la transacción se deshaga\footnote{\url{https://www.postgresql.org/docs/current/functions-sequence.html}}. Si una venta se cancela por falta de stock, su número se pierde y el siguiente folio lo brinca. Aceptamos esos huecos porque el requerimiento pide un número secuencial y único, y la alternativa, una tabla con el último folio usado, haría que todas las cajas esperaran a que terminara la venta anterior.
+
+	\CodigoPapeleria{239}{261}
+
+	\subsection{Vista de factura}
+
+	\texttt{vista\_factura} reúne lo que lleva una factura: número y fecha de la venta, RFC, nombre, domicilio y correos del cliente, y por cada artículo su código de barras, nombre, cantidad, precio unitario e importe, además del total. Hay un renglón por artículo y los datos de la venta se repiten en cada uno. Los correos se juntan en una sola cadena con \texttt{string\_agg}, porque si se unieran como tabla un cliente con dos correos duplicaría cada artículo. Para ver una factura se filtra por número de venta:
+
+	\begin{lstlisting}
+select * from vista_factura where num_venta = 'VENT-001';
+	\end{lstlisting}
+
+	\CodigoPapeleria{267}{286}
+
+	\subsection{Ventas y ganancia por fecha o periodo}
+
+	\texttt{fn\_ventas\_periodo} recibe una fecha de inicio y, opcionalmente, una de fin. Con un solo parámetro devuelve lo de ese día; con los dos, lo del periodo completo, incluyendo ambas fechas. Regresa el total vendido, que es la suma de los importes, y la ganancia, que es \(\sum \text{cantidad} \times (\text{precio\_unitario} - \text{costo\_unitario})\). Usa los precios guardados en cada renglón, no los actuales del producto, para que la ganancia de noviembre no cambie si en diciembre sube un precio. Un periodo sin ventas devuelve ceros en lugar de nulos.
+
+	\begin{lstlisting}
+select * from fn_ventas_periodo('2026-11-20');
+select * from fn_ventas_periodo('2026-11-01', '2026-11-30');
+	\end{lstlisting}
+
+	\CodigoPapeleria{293}{300}
+
+	\subsection{Productos con menos de tres piezas}
+
+	\texttt{fn\_productos\_stock\_bajo} devuelve el nombre y el stock de los productos con menos de tres piezas, ordenados del más escaso al menos escaso. Incluye los que tienen cero, que son los productos no disponibles que pide el dashboard.
+
+	\CodigoPapeleria{304}{310}
+
+	\subsection{Utilidad por código de barras}
+
+	\texttt{fn\_utilidad\_producto} recibe un código de barras y devuelve la utilidad por pieza, \(\text{precio\_venta} - \text{precio\_compra}\). Este cálculo sustituye a la columna \textit{utilidad} que se eliminó durante la normalización. Si el código no existe, la función lanza una excepción en lugar de devolver un nulo, para que un código mal capturado se note.
+
+	\CodigoPapeleria{315}{330}
+
+	\subsection{Vistas del dashboard}
+
+	\texttt{vista\_ventas\_por\_dia} agrupa por fecha el monto vendido y la ganancia, con la misma fórmula de \texttt{fn\_ventas\_periodo}. \texttt{vista\_top\_productos} suma las piezas vendidas de cada producto y deja los diez primeros. Con ellas el dashboard no repite ninguna fórmula.
+
+	\CodigoPapeleria{334}{352}
+
+	\subsection{Índices}
+
+	Se crearon dos índices B-tree. B-tree es el tipo por omisión de PostgreSQL y el único de los integrados que sirve tanto para igualdades como para rangos y ordenamientos\footnote{\url{https://www.postgresql.org/docs/current/indexes-types.html}}.
+
+	El primero, \texttt{incluye\_id\_venta\_idx}, va sobre \textit{id\_venta} en INCLUYE. La llave primaria de esa tabla es \((\text{id\_producto}, \text{id\_venta})\) y su índice está ordenado primero por producto, así que no ayuda a buscar todos los renglones de una venta. Esa búsqueda es justo la que hace \texttt{trg\_total\_venta} en cada artículo vendido, y también la usan la vista de factura y las sumas por venta. Sin el índice, cada inserción recorrería la tabla completa, que es la que más crece en la base\footnote{\url{https://www.postgresql.org/docs/current/indexes-multicolumn.html}}.
+
+	El segundo, \texttt{venta\_fecha\_venta\_idx}, va sobre \textit{fecha\_venta} en VENTA. \texttt{fn\_ventas\_periodo} filtra por un rango de fechas con \texttt{BETWEEN} y la gráfica de ingresos agrupa por día. Ahí un B-tree encuentra el primer día del rango y recorre en orden hasta el último, sin leer las ventas de otros meses.
+
+	\CodigoPapeleria{355}{361}
+
+	\subsection{Datos de prueba}
+
+	El script de datos carga 5 proveedores con sus teléfonos, 5 clientes con sus correos, 24 productos de los cuatro tipos y 34 ventas entre el 10 y el 28 de noviembre de 2026. La carga sigue el orden de las llaves foráneas: primero las tablas sin dependencias (proveedores, productos y clientes), luego teléfonos, correos y SURTE, y al final ventas y renglones de INCLUYE. Todo va en una transacción, que se deshace completa si falla una fila.
+
+	Las ventas se insertan sin \textit{num\_venta} ni \textit{total\_venta}. El folio lo asigna su disparador y los totales los calculan los de INCLUYE. Se dejaron a propósito un producto en cero y varios con una o dos piezas para que el dashboard tenga alertas que mostrar. Al confirmar la carga aparece la alerta de la calculadora científica, dos veces, porque se vendió en dos ventas de la misma transacción y al final quedaron 2 piezas.
+
+	\section{Aplicación}
+
+	\subsection{Arquitectura}
+
+	El sistema sigue una arquitectura cliente servidor de tres capas, y cada capa corre en una máquina distinta.
+
+{\small
+	\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm} >{\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}p{4.4cm} >{\raggedright\arraybackslash}p{4.4cm}}
+		\toprule
+		\textbf{Capa} & \textbf{Qué hace} & \textbf{En la nube} & \textbf{En desarrollo} \\
+		\midrule
+		\endhead
+		Cliente & Navegador del usuario. Muestra el tablero y manda el periodo elegido. & Cualquier navegador, en \url{https://papeleria-equipo04.streamlit.app} & \url{http://localhost:8501} \\
+		Servidor de aplicación & \texttt{Dashboard/dashboard.py} con Streamlit. Recibe la petición, consulta la base y arma las gráficas. & Streamlit Community Cloud & Contenedor \texttt{dashboard} (\texttt{python:3.12-slim}) \\
+		Servidor de base de datos & PostgreSQL 16 con las tablas, disparadores, funciones y vistas. & Neon & Contenedor \texttt{base\_de\_datos} (\texttt{postgres:16-alpine}) \\
+		\bottomrule
+	\end{longtable}
+	}
+
+	El navegador nunca se conecta a la base. Le pide la página al servidor de Streamlit, y es ese servidor el que abre la conexión a PostgreSQL con psycopg, ejecuta las consultas y regresa las gráficas ya armadas. La base atiende por la red a cualquier cliente que tenga su dirección y sus credenciales: el tablero es uno, \texttt{psql} es otro, y con el mismo mecanismo corrimos las pruebas.
+
+	Para la versión en la nube creamos en Neon un proyecto con PostgreSQL 16 y una base llamada \texttt{papeleria}. Ahí cargamos con \texttt{psql} los mismos cuatro scripts, en el mismo orden, usando la cadena de conexión que entrega Neon, y las 29 pruebas pasaron contra ese servidor. Neon solo acepta conexiones cifradas con TLS, así que el tablero se conecta con \texttt{PGSSLMODE=require}. El tablero se publicó en Streamlit Community Cloud desde el repositorio de GitHub, con \texttt{Dashboard/dashboard.py} como archivo principal y Python 3.12. Los datos de conexión (\texttt{PGHOST}, \texttt{PGDATABASE}, \texttt{PGUSER}, \texttt{PGPASSWORD} y \texttt{PGSSLMODE}) se guardaron como secretos de la aplicación. Streamlit se los pasa al programa como variables de entorno y nunca aparecen en el repositorio, por eso el código es idéntico en las dos instalaciones.
+
+	El dashboard no calcula totales ni ganancias. Las cifras salen de \texttt{vista\_ventas\_por\_dia}, \texttt{vista\_top\_productos}, \texttt{fn\_ventas\_periodo} y \texttt{fn\_productos\_stock\_bajo}, y lo único que consulta directo de una tabla es el número de ventas del periodo. Como consulta la base en cada visita, una venta nueva aparece en cuanto se recarga la página.
+
+	\subsection{Captura de datos}
+
+	Además del tablero, la aplicación tiene tres pestañas para capturar información sin entrar a la base: Registrar venta, Productos y Clientes. En Registrar venta se elige al cliente, la fecha y los productos con sus piezas, y el programa manda la venta y sus artículos en una sola transacción. El folio, los precios, los totales y el descuento del inventario los ponen los disparadores, igual que en una venta cargada con \texttt{psql}.
+
+	Cuando la base rechaza algo, la pantalla muestra el motivo y no se guarda nada. Una venta que dejaría un producto en cero se cancela completa con el mensaje de \texttt{trg\_stock\_incluye}, y un cliente sin correo lo rechaza el disparador diferido al confirmar. Si después de una venta quedan menos de tres piezas, el aviso de \texttt{trg\_alerta\_stock} llega al hacer \texttt{COMMIT} y aparece en amarillo. Productos sirve para dar de alta un producto con su foto y su proveedor y para resurtir piezas. Un código de barras o un RFC repetido, o un precio en cero, se informan con una frase corta en lugar del error de PostgreSQL. Las capturas de estas pantallas están en \texttt{Documentación/capturas}.
+
+	\subsection{Indicadores y filtro de periodo}
+
+	Arriba de las gráficas hay un selector de periodo que por omisión abarca del primer al último día con ventas. Debajo se muestran cuatro indicadores del periodo elegido: total vendido, ganancia real, número de ventas y número de productos en alerta. El total y la ganancia salen de \texttt{fn\_ventas\_periodo}, la misma función que pide el requerimiento de ventas por fecha.
+
+	\subsection{Ingresos por día}
+
+	Es una gráfica de barras agrupadas con una pareja de barras por día: el monto vendido en azul oscuro y la ganancia real en azul claro. Separar las dos cifras deja ver que un día con muchas ventas no siempre deja mucha ganancia. Las recargas, por ejemplo, se venden caras pero dejan poco margen, y por eso el 12 de noviembre casi no tiene barra de ganancia. Al pasar el cursor sobre una barra aparece la cifra exacta. La gráfica respeta el periodo seleccionado.
+
+	\subsection{Top 10 de productos más vendidos}
+
+	Es una gráfica de barras horizontales con los diez productos que más piezas han vendido, del mayor al menor. Se ordena por piezas vendidas, que es lo que sirve para decidir qué resurtir. El monto vendido de cada producto aparece al pasar el cursor. Con los datos de prueba encabezan la lista las impresiones en blanco y negro y a color, que se venden por hoja.
+
+	\subsection{Productos no disponibles o con bajo stock}
+
+	Es una lista de alertas que sale de \texttt{fn\_productos\_stock\_bajo}. Los productos con stock cero aparecen en rojo como agotados y los que tienen una o dos piezas aparecen en amarillo con las piezas que quedan. Si ningún producto está por debajo de tres piezas se muestra un mensaje en verde.
+
+	\section{Matriz de pruebas}\label{sec:pruebas}
+
+	Las pruebas están en \texttt{Scripts/pruebas\_proyecto\_papeleria.sql}. Corren dentro de una transacción que termina en \texttt{ROLLBACK}, así que se pueden ejecutar sobre la base ya cargada sin modificarla. Crean sus propios datos (un cliente, dos productos y dos ventas con fechas de 2030), de modo que no dependen de los datos de prueba. Cada caso valida su resultado con \texttt{ASSERT} e imprime su clave cuando pasa. La alerta de stock bajo es un \texttt{WARNING} y no se puede revisar con \texttt{ASSERT}; se comprueba en la salida de la carga de datos (D01). Si alguno falla, psql se detiene en ese caso y muestra cuál condición no se cumplió.
+
+	\begin{lstlisting}
+psql -v ON_ERROR_STOP=1 -d papeleria -f Scripts/pruebas_proyecto_papeleria.sql
+	\end{lstlisting}
+
+	Las pruebas P01 a P17 son de integración: ejercitan disparadores, funciones y vistas juntos, como lo haría una venta real. P18 a P29 son unitarias sobre restricciones, el folio y los datos que no se deben capturar a mano. D01 a D03 se revisaron a mano al desplegar con Docker Compose, y D04 al publicar en Neon y Streamlit Community Cloud. Todas se ejecutaron el 29 de noviembre de 2026 sobre PostgreSQL 16.
+
+	{\small
+	\begin{longtable}{p{0.9cm} p{3.4cm} p{4.2cm} p{5.1cm} p{1.7cm}}
+		\toprule
+		\textbf{Clave} & \textbf{Caso} & \textbf{Entrada} & \textbf{Resultado esperado} & \textbf{Estado} \\
+		\midrule
+		\endhead
+		P01 & Precios copiados del producto & Renglón de 4 piezas enviado con precio y costo de 1 & Se guardan precio 20 y costo 12, los del producto & Aprobada \\
+		P02 & Total por artículo & Mismo renglón & total\_por\_articulo = 80 & Aprobada \\
+		P03 & Descuento de stock & Mismo renglón sobre stock 10 & Stock queda en 6 & Aprobada \\
+		P04 & Total de la venta & Segundo renglón de 1 pieza a \$9 & total\_venta = 89 & Aprobada \\
+		P05 & Venta que deja el stock en cero & 2 piezas de un producto con 2 & Excepción, la venta se aborta, stock y renglones sin cambio & Aprobada \\
+		P06 & Venta mayor al stock & 50 piezas de un producto con 6 & Excepción, stock sin cambio & Aprobada \\
+		P07 & Productos con menos de 3 piezas & fn\_productos\_\allowbreak stock\_bajo() & Aparece el producto con 2 piezas y no el que tiene 6 & Aprobada \\
+		P08 & Cambio de cantidad & UPDATE de 4 a 1 pieza & Regresan 3 piezas al stock, total\_venta = 29 & Aprobada \\
+		P09 & Quitar un artículo & DELETE de un renglón & La pieza regresa al stock, total\_venta = 20 & Aprobada \\
+		P10 & Ventas de una fecha & fn\_ventas\_periodo('2030-01-15') & Vendido 20, ganancia 8 & Aprobada \\
+		P11 & Ventas de un periodo & fn\_ventas\_periodo('2030-01-15', '2030-01-16') & Vendido 60, ganancia 24 & Aprobada \\
+		P12 & Periodo sin ventas & Febrero de 2030 & Vendido 0, ganancia 0 & Aprobada \\
+		P13 & Utilidad de un producto & fn\_utilidad\_producto\allowbreak('999000000001') & 8 (20 menos 12) & Aprobada \\
+		P14 & Código de barras inexistente & fn\_utilidad\_producto\allowbreak('000000000000') & Excepción ``No hay ningún producto...'' & Aprobada \\
+		P15 & Vista de factura & Folio de la venta 9002 & Un renglón, total 40 y correo del cliente & Aprobada \\
+		P16 & Vista de ventas por día & 16 de enero de 2030 y suma total & Ganancia 16, la suma coincide con fn\_ventas\_periodo & Aprobada \\
+		P17 & Top 10 de productos & vista\_top\_productos & A lo más 10 filas, el primero es el más vendido & Aprobada \\
+		P18 & Stock negativo & UPDATE stock = -1 & Violación de CHECK & Aprobada \\
+		P19 & Tipo de producto inválido & tipo\_producto = 5 & Violación de CHECK & Aprobada \\
+		P20 & Folio a mano & INSERT con num\_venta 'VENTA-1' y UPDATE del folio & Se guarda un folio VENT- de la secuencia, el UPDATE da excepción y ninguna venta queda fuera del formato & Aprobada \\
+		P21 & RFC repetido & Cliente nuevo con un RFC existente & Violación de UNIQUE & Aprobada \\
+		P22 & Cliente inexistente & Venta con id\_cliente 123456 & Violación de llave foránea & Aprobada \\
+		P23 & Cliente sin correo & Cliente nuevo sin correos y SET CONSTRAINTS ALL IMMEDIATE & Excepción ``El cliente 9003 tiene que tener al menos un correo'' & Aprobada \\
+		P24 & Proveedor sin teléfono & Proveedor nuevo sin teléfonos & Excepción ``El proveedor 9001 tiene que tener al menos un teléfono'' & Aprobada \\
+		P25 & Borrar el último correo & DELETE del único correo del cliente 9001 & Excepción, el correo no se borra & Aprobada \\
+		P26 & Folio de la venta & Venta sin num\_venta con la secuencia en 41 y en 999 & Se generan VENT-042 y VENT-1000, y la secuencia regresa a su valor & Aprobada \\
+		P27 & Total capturado a mano & UPDATE total\_venta = 99999 & Excepción, el total no cambia & Aprobada \\
+		P28 & Precio alterado & UPDATE de precio y costo a 0.01 en un renglón vendido & Se conservan 20 y 12, total\_venta sigue en 20 & Aprobada \\
+		P29 & Cambio de producto & UPDATE de id\_producto en un renglón & Excepción ``No se puede cambiar el producto...'' & Aprobada \\
+		D01 & Carga inicial & docker compose up -d con el volumen vacío & Los tres scripts corren sin errores y al confirmar los datos sale la alerta de la calculadora (quedan 2) & Aprobada \\
+		D02 & Pruebas en el contenedor & Script de pruebas dentro del contenedor & 29 casos aprobados & Aprobada \\
+		D03 & Dashboard & http://localhost:8501 & Indicadores (\$6,437.00 vendidos y \$2,263.00 de ganancia), dos gráficas y la lista con 4 alertas & Aprobada \\
+		D04 & Dashboard en la nube & https://papeleria-equipo04.streamlit.app con la base en Neon & Los mismos indicadores, gráficas y alertas que D03 & Aprobada \\
+		\bottomrule
+	\end{longtable}
+	}
+
+	\section{Checklist de despliegue}
+
+	\subsection*{Con Docker Compose (recomendado)}
+
+	\begin{enumerate}[label=$\square$]
+		\item Instalar Git y Docker con el complemento Compose (Docker Desktop en Windows o macOS, Docker Engine en Linux).
+		\item Revisar que los puertos 5432 y 8501 estén libres. Si ya hay un PostgreSQL local en el 5432, cambiar en \texttt{docker-compose.yml} la línea \texttt{"127.0.0.1:5432:5432"} por \texttt{"127.0.0.1:5433:5432"}. La base solo escucha en la propia máquina, aunque el servidor tenga una dirección pública.
+		\item Clonar el repositorio y entrar a la carpeta:
+\begin{lstlisting}[language=bash,numbers=none]
+git clone https://github.com/ProyectosAxel/Proyecto-Final---Equipo-04.git
+cd Proyecto-Final---Equipo-04
+\end{lstlisting}
+		\item Opcional: definir una contraseña propia para la base. Si no se define, se usa \texttt{papeleria}.
+\begin{lstlisting}[language=bash,numbers=none]
+export POSTGRES_PASSWORD=una_contrasena_segura
+\end{lstlisting}
+		\item Levantar los servicios. La primera vez descarga las imágenes de PostgreSQL y Python e instala las dependencias del dashboard, lo que tarda unos minutos.
+\begin{lstlisting}[language=bash,numbers=none]
+docker compose up -d
+\end{lstlisting}
+		\item Comprobar que la carga terminó sin errores. Deben aparecer la alerta de stock de la calculadora científica y el mensaje \texttt{database system is ready to accept connections}.
+\begin{lstlisting}[language=bash,numbers=none]
+docker compose logs base_de_datos
+\end{lstlisting}
+		\item Correr las pruebas. Deben salir 29 líneas terminadas en OK.
+\begin{lstlisting}[language=bash,numbers=none]
+docker compose exec base_de_datos psql -U papeleria -d papeleria \
+  -v ON_ERROR_STOP=1 -f /pruebas/pruebas_proyecto_papeleria.sql
+\end{lstlisting}
+		\item Abrir \url{http://localhost:8501} en el navegador y revisar que se vean los indicadores, las dos gráficas y la lista de alertas.
+		\item Para volver a cargar la base desde cero (por ejemplo, después de cambiar un script), borrar el volumen y levantar de nuevo. Los scripts de inicio solo se ejecutan cuando el volumen está vacío.
+\begin{lstlisting}[language=bash,numbers=none]
+docker compose down -v
+docker compose up -d
+\end{lstlisting}
+	\end{enumerate}
+
+	\subsection*{Sin Docker}
+
+	\begin{enumerate}[label=$\square$]
+		\item Instalar PostgreSQL 16 o posterior y Python 3.10 o posterior.
+		\item Crear la base y cargar los scripts en orden:
+\begin{lstlisting}[language=bash,numbers=none]
+psql -v ON_ERROR_STOP=1 -d postgres -f Scripts/ddl_proyecto_papeleria.sql
+psql -v ON_ERROR_STOP=1 -d papeleria -f Scripts/programacion_proyecto_papeleria.sql
+psql -v ON_ERROR_STOP=1 -d papeleria -f Scripts/dml_proyecto_papeleria.sql
+psql -v ON_ERROR_STOP=1 -d papeleria -f Scripts/pruebas_proyecto_papeleria.sql
+\end{lstlisting}
+		\item Instalar las dependencias del dashboard, decirle a qué base conectarse y arrancarlo. \texttt{PGPASSWORD} es la contraseña que el usuario \texttt{postgres} tenga en la instalación local de quien despliega el sistema, no una contraseña del proyecto. Con Docker Compose este paso no hace falta, porque la contraseña ya viene definida en \texttt{docker-compose.yml}.
+\begin{lstlisting}[language=bash,numbers=none]
+pip install -r Dashboard/requirements.txt
+export PGHOST=localhost PGDATABASE=papeleria PGUSER=postgres PGPASSWORD=contrasena_de_su_postgres
+streamlit run Dashboard/dashboard.py
+\end{lstlisting}
+	\end{enumerate}
+
+	\section{Conclusiones}
+
+	\subsection*{Arzate Ríos Adrián Axel (disparador de stock, factura y funciones)}
+
+	Lo que más tiempo me llevó fue la frase ``si el valor llega a cero, abortar la transacción''. Se puede leer como prohibir que el stock quede en cero o como prohibir que quede negativo, y con cada lectura se aceptan ventas distintas. Elegimos la literal y la dejamos escrita en el documento. Tuve que mover la alerta a un disparador diferido porque al principio salía con cada artículo, aunque la venta todavía se pudiera cancelar después. También aprendí que PostgreSQL ejecuta los \texttt{BEFORE} en orden alfabético; se resolvió nombrando el disparador de stock para que corra antes que el del total.
+
+	\subsection*{García Olvera José Ignacio (creación de la base, vistas e índices)}
+
+	Pensé que una llave foránea bastaba para el requerimiento de ``al menos un email'', pero la llave obliga a que cada correo tenga cliente, no a que cada cliente tenga correo. Lo resolví con disparadores de restricción diferidos, que no conocía. Con el folio me pasó algo parecido, porque el \texttt{lpad} que usaba recortaba el número a tres dígitos y desde la venta 1000 se habría repetido \texttt{VENT-100}. En los índices tuve que justificar cada uno, y revisando la llave primaria de INCLUYE vi que no servía para buscar por venta.
+
+	\subsection*{Ferrer Cordero José Manuel (generación y carga de datos)}
+
+	Los datos de prueba me costaron más de lo que pensé. Con el disparador de stock activo, cualquier venta que dejara un producto en cero tumbaba toda la carga, así que llevé la cuenta del inventario de cada producto a lo largo de las 34 ventas. El orden de los \texttt{INSERT} lo deciden las llaves foráneas. Dejé a propósito un producto agotado y otros con una o dos piezas para que el panel de alertas tuviera qué mostrar en la demostración.
+
+	\subsection*{Basilio Illescas Andrés (dashboard y despliegue)}
+
+	Decidí que el dashboard no hiciera cuentas. Si sumaba las ventas en Python, la fórmula quedaría repetida y podía terminar diciendo algo distinto que la función de la base. Así quedó en un archivo de poco más de cien líneas. Lo que más batallé fue la gráfica por día, porque Altair acomodaba las barras en orden alfabético y la ganancia salía antes que el monto. Al ver las dos cifras juntas se nota que las recargas dejan muy poco margen. Para el despliegue con Docker, los scripts tienen un número al frente porque PostgreSQL los ejecuta en orden alfabético y solo cuando el volumen está vacío.
+
+	\subsection*{Cruz Macedo Samuel Santiago (pruebas y checklist de despliegue)}
+
+	Para escribir las pruebas calculé a mano cada resultado antes de correrlas, por ejemplo que al cambiar un renglón de 4 a 1 pieza el total de la venta pasara de 89 a 29. Al meterlas en una transacción con \texttt{ROLLBACK} se pueden correr sobre la base con datos sin modificarla. Lo complicado fue que la secuencia del folio no se deshace con el \texttt{ROLLBACK}, y tuve que guardarla al inicio y regresarla al final para no dejar huecos en las ventas reales. El checklist lo seguí paso a paso desde un volumen vacío.
+
+	\subsection*{Díaz Díaz Mario (documentación e integración)}
+
+	Me tocó unificar el formato y los términos de las secciones. Encontré inconsistencias que nadie había notado: el script de datos y el documento numeraban distinto los tipos de producto, y el texto decía una cosa sobre el formato de \textit{num\_venta} y el script de creación otra. Las corregimos antes de la entrega, aunque eso significó tocar archivos que otros ya daban por terminados. En la presentación mostramos el sistema en vivo para explicar decisiones como la del stock en cero.
+
+	
+	
+\end{document}
