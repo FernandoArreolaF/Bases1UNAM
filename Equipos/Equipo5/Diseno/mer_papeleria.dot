@@ -1,0 +1,171 @@
+graph MER {
+  graph [rankdir=TB, splines=true, nodesep=0.35, ranksep=0.6, pad=0.3, bgcolor="white", fontname="Helvetica"];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [color="#4A5568", fontname="Helvetica", fontsize=10];
+
+  // ---------- ENTIDADES ----------
+  node [shape=box, style=filled, fillcolor="#F5A93B", color="#B7791F", penwidth=2, fontsize=12];
+  CLIENTE; PROVEEDOR; PRODUCTO; COMPRA; VENTA; SERVICIO;
+  STOCK [peripheries=2];                       // entidad debil (depende de PRODUCTO)
+  node [fillcolor="#FAD7A0"];
+  PROVEEDOR_TELEFONO; ID_SERVICIO_TARIFA;
+
+  // ---------- RELACIONES ----------
+  node [shape=diamond, style=filled, fillcolor="#EAF4FB", color="#2E86C1", penwidth=2, fontsize=11];
+  Realiza; Tiene; Abastece; Detalle_Compra; Detalle_Venta_Servicio; Detalle_Venta_Producto; Tiene_Tarifa;
+  Posee [peripheries=2];                       // relacion identificadora
+
+  // ---------- ATRIBUTOS ----------
+  node [shape=ellipse, style=solid, color=black, penwidth=1, fontsize=11];
+
+  // CLIENTE (domicilio separado)
+  cli_id        [label=<<U>id_cliente</U>>];
+  cli_nombre    [label="nombre"];
+  cli_rfc       [label="rfc (UK)"];
+  cli_email     [label="email"];
+  cli_estado    [label="estado"];
+  cli_cp        [label="cp"];
+  cli_colonia   [label="colonia"];
+  cli_calle     [label="calle"];
+  cli_numero    [label="numero"];
+
+  // PROVEEDOR (domicilio separado)
+  prov_id       [label=<<U>id_proveedor</U>>];
+  prov_nombre   [label="nombre"];
+  prov_razon    [label="razon_social"];
+  prov_estado   [label="estado"];
+  prov_cp       [label="cp"];
+  prov_colonia  [label="colonia"];
+  prov_calle    [label="calle"];
+  prov_numero   [label="numero"];
+
+  // PROVEEDOR_TELEFONO
+  pt_id         [label=<<U>id_proveedor_telefono</U>>];
+  pt_tel        [label="telefono"];
+
+  // COMPRA y Detalle_Compra
+  com_id        [label=<<U>id_compra</U>>];
+  com_fecha     [label="fecha_compra"];
+  com_total     [label="total_compra", style=dashed];
+  dc_cant       [label="cantidad"];
+  dc_punit      [label="p_unitario_compra"];
+  dc_sub        [label="subtotal_compra", style=dashed];
+
+  // VENTA, Detalle_Venta_Servicio y Detalle_Venta_Producto
+  ven_num       [label=<<U>numero_venta</U>>];
+  ven_fecha     [label="fecha_venta"];
+  ven_total     [label="total_venta", style=dashed];
+  dvs_monto     [label="monto"];
+  dvs_tarifa    [label="tarifa_aplicada"];
+  dvs_comision  [label="comision_aplicada"];
+  dvs_importe   [label="importe_cobrado", style=dashed];
+  dvp_cant      [label="cantidad"];
+  dvp_precio    [label="precio_unitario_venta"];
+  dvp_sub       [label="subtotal_articulo", style=dashed];
+
+  // SERVICIO y ID_SERVICIO_TARIFA
+  ser_id        [label=<<U>id_servicio</U>>];
+  ser_cat       [label="categoria"];
+  ser_genera    [label="genera_comision"];
+  ser_com       [label="comision"];
+  st_id         [label=<<U>id_servicio_tarifa</U>>];
+  st_tarifa     [label="tarifa"];
+
+  // PRODUCTO y STOCK
+  pro_id        [label=<<U>id_producto</U>>];
+  pro_cod       [label="cod_barras (UK)"];
+  pro_nombre    [label="nombre"];
+  pro_marca     [label="marca"];
+  pro_desc      [label="descripcion"];
+  pro_precio    [label="precio_venta"];
+  pro_foto      [label="url_foto"];
+  pro_unidad    [label="unidad_de_medida"];
+  pro_cat       [label="categoria"];
+  pro_min       [label="stock_minimo"];
+  stk_cant      [label="cantidad_actual"];
+
+  // ======================================================================
+  // CONEXIONES
+  // ======================================================================
+
+  // CLIENTE
+  CLIENTE -- cli_id;
+  CLIENTE -- cli_nombre;
+  CLIENTE -- cli_rfc;
+  CLIENTE -- cli_email;
+  CLIENTE -- cli_estado;
+  CLIENTE -- cli_cp;
+  CLIENTE -- cli_colonia;
+  CLIENTE -- cli_calle;
+  CLIENTE -- cli_numero;
+  CLIENTE -- Realiza [label="(0,n)  1:N"];
+  Realiza -- VENTA [label="(0,1)"];
+
+  // PROVEEDOR
+  PROVEEDOR -- prov_id;
+  PROVEEDOR -- prov_nombre;
+  PROVEEDOR -- prov_razon;
+  PROVEEDOR -- prov_estado;
+  PROVEEDOR -- prov_cp;
+  PROVEEDOR -- prov_colonia;
+  PROVEEDOR -- prov_calle;
+  PROVEEDOR -- prov_numero;
+  PROVEEDOR -- Tiene [label="(1,1)  1:N"];
+  Tiene -- PROVEEDOR_TELEFONO [label="(0,n)"];
+  PROVEEDOR -- Abastece [label="(1,1)  1:N"];
+  Abastece -- COMPRA [label="(0,n)"];
+
+  PROVEEDOR_TELEFONO -- pt_id;
+  PROVEEDOR_TELEFONO -- pt_tel;
+
+  // COMPRA
+  COMPRA -- com_id;
+  COMPRA -- com_fecha;
+  COMPRA -- com_total;
+  COMPRA -- Detalle_Compra [label="(1,n)  N:M"];
+  Detalle_Compra -- PRODUCTO [label="(0,n)"];
+  Detalle_Compra -- dc_cant;
+  Detalle_Compra -- dc_punit;
+  Detalle_Compra -- dc_sub;
+
+  // VENTA
+  VENTA -- ven_num;
+  VENTA -- ven_fecha;
+  VENTA -- ven_total;
+  VENTA -- Detalle_Venta_Servicio [label="(0,n)  N:M"];
+  VENTA -- Detalle_Venta_Producto [label="(0,n)  N:M"];
+  Detalle_Venta_Servicio -- SERVICIO [label="(0,n)"];
+  Detalle_Venta_Servicio -- dvs_monto;
+  Detalle_Venta_Servicio -- dvs_tarifa;
+  Detalle_Venta_Servicio -- dvs_comision;
+  Detalle_Venta_Servicio -- dvs_importe;
+  Detalle_Venta_Producto -- PRODUCTO [label="(0,n)"];
+  Detalle_Venta_Producto -- dvp_cant;
+  Detalle_Venta_Producto -- dvp_precio;
+  Detalle_Venta_Producto -- dvp_sub;
+
+  // SERVICIO
+  SERVICIO -- ser_id;
+  SERVICIO -- ser_cat;
+  SERVICIO -- ser_genera;
+  SERVICIO -- ser_com;
+  SERVICIO -- Tiene_Tarifa [label="(1,1)  1:N"];
+  Tiene_Tarifa -- ID_SERVICIO_TARIFA [label="(0,n)"];
+  ID_SERVICIO_TARIFA -- st_id;
+  ID_SERVICIO_TARIFA -- st_tarifa;
+
+  // PRODUCTO
+  PRODUCTO -- pro_id;
+  PRODUCTO -- pro_cod;
+  PRODUCTO -- pro_nombre;
+  PRODUCTO -- pro_marca;
+  PRODUCTO -- pro_desc;
+  PRODUCTO -- pro_precio;
+  PRODUCTO -- pro_foto;
+  PRODUCTO -- pro_unidad;
+  PRODUCTO -- pro_cat;
+  PRODUCTO -- pro_min;
+  PRODUCTO -- Posee [label="(1,1)  1:1"];
+  Posee -- STOCK [label="(1,1)", color="#4A5568:#4A5568"];   // linea doble: entidad debil
+  STOCK -- stk_cant;
+}
