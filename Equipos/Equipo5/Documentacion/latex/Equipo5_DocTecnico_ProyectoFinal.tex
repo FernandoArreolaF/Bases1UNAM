@@ -1,0 +1,1478 @@
+\documentclass[12pt,a4paper]{article}
+ 
+% ─── Paquetes ───────────────────────────────────────────────────────────────
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{float}
+\usepackage{caption}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float}
+\definecolor{blackTitulo}{rgb}{0,0,0}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{newunicodechar}
+\newunicodechar{▓}{\texttt{\char"2593}}
+
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage{tabularx}
+\usetikzlibrary{shapes.geometric, shapes.misc, arrows.meta, positioning, fit, backgrounds, calc}
+ 
+% ─── Geometría ───────────────────────────────────────────────────────────────
+\geometry{
+  top=2.5cm, bottom=2.5cm,
+  left=3cm,  right=2.5cm,
+  headheight=15pt
+}
+ 
+% ─── Colores ─────────────────────────────────────────────────────────────────
+\definecolor{azulTitulo}{RGB}{25, 80, 140}
+\definecolor{azulClaro}{RGB}{210, 228, 248}
+\definecolor{verdeClaro}{RGB}{210, 240, 220}
+\definecolor{naranjaClaro}{RGB}{255, 235, 200}
+\definecolor{rojoClaro}{RGB}{248, 215, 215}
+\definecolor{grisClaro}{RGB}{240, 240, 240}
+\definecolor{moradoClaro}{RGB}{230, 220, 248}
+\definecolor{codigoFondo}{RGB}{248, 248, 248}
+ 
+% ─── Tipografía y secciones ──────────────────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{azulTitulo}}
+  {\thesection.}{0.5em}{}[\titlerule]
+ 
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{azulTitulo}}
+  {\thesubsection.}{0.5em}{}
+ 
+\titleformat{\subsubsection}
+  {\normalsize\bfseries}
+  {\thesubsubsection.}{0.5em}{}
+ 
+% ─── Encabezado y pie de página ──────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small{Proyecto Final — Sistema de Gestión para Papelería}}
+\fancyhead[R]{\small{Equipo 5}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+ 
+% ─── Entorno para código inline ──────────────────────────────────────────────
+\newcommand{\code}[1]{\texttt{\small #1}}
+ 
+% ─── Estilo TikZ para diagramas de flujo ────────────────────────────────────
+\tikzset{
+  inicio/.style={
+    rounded rectangle, draw=azulTitulo, fill=azulClaro,
+    text width=5.5cm, align=center, minimum height=0.9cm,
+    font=\small\bfseries
+  },
+  proceso/.style={
+    rectangle, draw=teal!60!black, fill=verdeClaro,
+    text width=5.5cm, align=center, minimum height=0.9cm,
+    font=\small
+  },
+  decision/.style={
+    diamond, aspect=2.5, draw=orange!70!black, fill=naranjaClaro,
+    text width=3.6cm, align=center, minimum height=0.9cm,
+    font=\small
+  },
+  critico/.style={
+    rectangle, draw=red!60!black, fill=rojoClaro,
+    text width=5.5cm, align=center, minimum height=0.9cm,
+    font=\small
+  },
+  gris/.style={
+    rectangle, draw=gray!60, fill=grisClaro,
+    text width=2.5cm, align=center, minimum height=0.9cm,
+    font=\small
+  },
+  flecha/.style={
+    -Latex, thick
+  },
+  flechaD/.style={
+    -Latex, thick, dashed
+  }
+}
+ 
+% ════════════════════════════════════════════════════════════════════════════
+\begin{document}
+ 
+% ─── Portada ─────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\bfseries\color{blackTitulo} Proyecto Final\par}
+  \vspace{0.5cm}
+  {\large Sistema de Gestión de Inventario y Ventas para Papelería\par}
+  \vspace{2cm}
+  \rule{0.8\textwidth}{1pt}\\[1em]
+  {\Large\bfseries Documentación Técnica\par}
+  \rule{0.8\textwidth}{1pt}
+  \vspace{2cm}
+
+  {\large
+    \begin{tabular}{ll}
+      \textbf{Materia:}   & Bases de Datos \\[0.4em]
+      \textbf{Docente:}   & Ing. Fernando Arreola \\[0.4em]
+      \textbf{Semestre:}  & 2027-1 \\[0.4em]
+      \textbf{Presenta:}  & Equipo 5 \\[0.4em]
+      \textbf{Integrantes:} & Buendía Méndez Erick Isaac \\
+                            & González Villegas Ellyoth \\
+                            & Torres Mayén Gerardo \\
+    \end{tabular}
+  }
+
+  \vfill
+  {\large 30 de noviembre de 2026}
+\end{titlepage}
+ 
+% ─── Tabla de contenidos ─────────────────────────────────────────────────────
+\tableofcontents
+\newpage
+ 
+% ════════════════════════════════════════════════════════════════════════════
+\section{Introducción}
+
+\subsection{Descripción del problema}
+ 
+La administración de una cadena de papelerías requiere integrar la información de clientes, proveedores, mercancías y operaciones comerciales. El almacenamiento disperso de estos datos dificulta el control de existencias, el cálculo de ingresos y utilidades, así como la identificación de productos que requieren reabastecimiento.
+
+El objetivo del proyecto es diseñar una base de datos relacional que satisfaga los requerimientos planteados en la asignatura, aplicando los principios de diseño, integridad y consistencia de la información. Se propone utilizar PostgreSQL como sistema gestor y desarrollar mecanismos de automatización mediante SQL y PL/pgSQL, de manera que las operaciones comerciales se ejecuten de forma consistente y segura.
+
+La solución contempla el registro de compras a proveedores, ventas de productos y servicios, control de inventario, generación de información semejante a una factura y consultas de ingresos por periodo. Como complemento, se propone un tablero de indicadores que permita comparar ingresos y ganancias diarias, identificar los diez productos más vendidos y consultar mercancías agotadas o con existencias reducidas.
+
+% ════════════════════════════════════════════════════════════════════════════
+\section{Plan de trabajo}
+ El desarrollo se organiza en etapas consecutivas, desde el análisis de requerimientos hasta la validación de la solución y la elaboración del dashboard.
+
+\begin{tabularx}{\textwidth}{@{}p{1.5cm}X X@{}}
+\toprule Fase & Actividad & Resultado esperado \\
+\midrule
+1 & Análisis de requerimientos y reglas de negocio. & Modelo ERE\\
+2 & Diseño lógico & Esquema relacional.\\
+2 & Diseño físico en PostgreSQL. & Scripts de creación de tablas, restricciones e índices. \\
+3 & Automatización de compras, ventas e inventario. & Funciones, disparadores y vistas. \\
+3 & Pruebas de integridad y consultas. & Casos de prueba y resultados documentados. \\
+4 & Construcción del dashboard y documentación. & Indicadores, reporte final y revisión de entregables. \\
+\bottomrule
+\end{tabularx}
+\subsection{Distribución de actividades}
+
+\begin{tabularx}{\textwidth}{@{}p{4cm}X@{}}
+\toprule Integrante & Actividades realizadas \\
+\midrule Torres Mayén Gerardo & Análisis, diseño relacional e integración de la documentación. \\
+Buendía Méndez Erick Isaac  & Implementación de restricciones, funciones y pruebas de transacciones. \\
+González Villegas Ellyoth & Consultas analíticas, dashboard y validación de resultados. \\
+Torres Mayén Gerardo & Construcción de la documentación \\
+Buendía Méndez Erick Isaac  & Pruebas unitarias de cada requerimiento\\
+\bottomrule
+\end{tabularx}
+% ────────────────────────────────────────────────────────────────────────────
+\section{Diseño}
+
+\subsection{Modelo Entidad-Relación}
+
+En la fase del Modelo Entidad-Relación (MER) se modela 
+la lógica y los vínculos del negocio antes de pasar 
+a tablas físicas. Las entidades principales aparecen 
+en rectángulos naranjas (\texttt{CLIENTE}, 
+\texttt{PROVEEDOR}, \texttt{COMPRA}, \texttt{VENTA}, 
+\texttt{PRODUCTO}, \texttt{SERVICIO}, etc.), con doble 
+contorno en \texttt{STOCK} y en la relación 
+\texttt{Posee} para indicar que el inventario depende 
+directamente de cada producto.
+
+Las relaciones se muestran en rombos azules 
+(\texttt{Realiza}, \texttt{Abastece}, \texttt{Tiene}, 
+\texttt{Detalle\_Compra}, 
+\texttt{Detalle\_Venta\_Producto}, 
+\texttt{Detalle\_Venta\_Servicio}, 
+\texttt{Tiene\_Tarifa} y \texttt{Posee}), con sus 
+respectivas cardinalidades (1:1, 1:N, N:M) y rangos 
+de participación, como (0,n) o (1,1).
+
+Las ventas pueden no tener un cliente asignado (0,1), 
+el domicilio se divide en campos separados 
+(\texttt{estado}, \texttt{cp}, \texttt{colonia}, 
+\texttt{calle}, \texttt{numero}) y las relaciones 
+muchos a muchos almacenan sus propios atributos, 
+como cantidades, precios unitarios y montos.
+
+Por otra parte, los óvalos blancos representan los 
+atributos de las entidades y relaciones. Los atributos 
+subrayados identifican claves, mientras que los 
+óvalos con línea punteada representan valores 
+calculados o derivados, tales como 
+\texttt{total\_compra}, 
+\texttt{subtotal\_compra}, 
+\texttt{total\_venta}, 
+\texttt{subtotal\_articulo} e 
+\texttt{importe\_cobrado}.
+
+El Modelo Entidad-Relación resultante se presenta 
+en la Figura~\ref{fig:mer}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[
+        width=\linewidth,
+        keepaspectratio
+    ]{MER.png}
+    \caption{Modelo Entidad-Relación del sistema de 
+    gestión para una cadena de papelerías.}
+    \label{fig:mer}
+\end{figure}
+
+\section{Implementación del modelo relacional}
+
+Una vez establecido el Modelo Entidad-Relación (MER), se 
+realizó su transformación al modelo relacional mediante 
+el lenguaje de definición de datos (DDL) de PostgreSQL.
+
+Para garantizar la integridad de la información, se 
+implementaron llaves primarias, llaves foráneas, 
+restricciones de unicidad, restricciones de dominio y 
+valores predeterminados.
+
+\subsection{Limpieza e inicialización}
+
+En esta sección se eliminan las tablas y secuencias 
+previamente existentes mediante las instrucciones 
+\texttt{DROP TABLE IF EXISTS} y 
+\texttt{DROP SEQUENCE IF EXISTS}.
+
+La cláusula \texttt{CASCADE} permite eliminar los objetos 
+que dependen de las tablas correspondientes, facilitando 
+la reconstrucción del esquema de la base de datos.
+
+Posteriormente, se inicia una transacción mediante 
+\texttt{BEGIN}, con la finalidad de garantizar la 
+atomicidad durante la creación de las tablas.
+
+Es importante señalar que la eliminación inicial de 
+las tablas se encuentra fuera de dicha transacción, 
+por lo que los datos eliminados no se recuperan si 
+ocurre un error durante la creación del nuevo esquema.
+
+\subsection{Proveedor y teléfonos}
+
+La tabla \texttt{proveedor} almacena la información 
+correspondiente a las personas físicas o morales que 
+abastecen de mercancía a la papelería.
+
+Se establece como llave primaria el atributo 
+\texttt{id\_proveedor}, cuyo valor se genera 
+automáticamente mediante \texttt{IDENTITY}.
+
+El atributo compuesto domicilio se transforma en 
+columnas independientes:
+
+\begin{itemize}
+    \item Estado.
+    \item Código postal.
+    \item Colonia.
+    \item Calle.
+    \item Número.
+\end{itemize}
+
+Debido a que un proveedor puede contar con múltiples 
+números telefónicos, se crea la tabla independiente 
+\texttt{proveedor\_telefono}, estableciendo una 
+relación de uno a muchos (1:N).
+
+La restricción \texttt{UNIQUE} sobre la combinación 
+del identificador del proveedor y el teléfono evita 
+registrar números repetidos para un mismo proveedor.
+
+Asimismo, se utiliza \texttt{ON DELETE CASCADE} para 
+eliminar automáticamente los teléfonos asociados 
+cuando se elimina su proveedor.
+
+\subsection{Cliente}
+
+La tabla \texttt{cliente} almacena los datos personales, 
+fiscales y de contacto de los clientes registrados.
+
+El atributo \texttt{id\_cliente} funciona como llave 
+primaria, mientras que el RFC se establece como una 
+llave candidata mediante la restricción 
+\texttt{UNIQUE}.
+
+El domicilio se representa mediante atributos simples, 
+siguiendo la transformación del atributo compuesto 
+definido en el MER.
+
+Se utilizan expresiones regulares dentro de 
+restricciones \texttt{CHECK} para comprobar que el 
+correo electrónico y el RFC cumplan con una estructura 
+válida.
+
+Estas restricciones verifican el formato de los datos, 
+pero no comprueban su existencia o autenticidad.
+
+\subsection{Producto}
+
+La tabla \texttt{producto} representa el catálogo de 
+artículos comercializados por la papelería.
+
+Cada producto cuenta con un identificador único, 
+código de barras, nombre, marca, descripción, precio 
+de venta, unidad de medida, categoría y una referencia 
+opcional a su fotografía.
+
+El código de barras posee una restricción de unicidad, 
+lo que permite identificar un producto sin 
+ambigüedades.
+
+Se establecen las siguientes restricciones de dominio:
+
+\begin{itemize}
+    \item El precio de venta debe ser mayor que cero.
+    \item El stock mínimo no puede ser negativo.
+    \item El stock mínimo predeterminado es de tres 
+    unidades.
+\end{itemize}
+
+El precio se almacena mediante el tipo de dato 
+\texttt{NUMERIC(10,2)}, permitiendo representar 
+cantidades monetarias con precisión decimal.
+
+\subsection{Stock}
+
+La tabla \texttt{stock} representa las existencias 
+actuales de cada producto dentro del inventario.
+
+En el Modelo Entidad-Relación, STOCK se representa 
+como una entidad débil, debido a que su existencia 
+depende directamente de PRODUCTO.
+
+Para implementar esta dependencia, el atributo 
+\texttt{id\_producto} funciona simultáneamente como 
+llave primaria y llave foránea.
+
+Esta estructura impide que un producto tenga más de 
+un registro de inventario. La participación obligatoria 
+del producto se complementa mediante un disparador 
+que genera automáticamente su registro en stock.
+
+La cantidad inicial se establece en cero mediante 
+\texttt{DEFAULT 0}.
+
+Adicionalmente, una restricción \texttt{CHECK} evita 
+que el inventario almacene cantidades negativas.
+
+\subsection{Compra y detalle de compra}
+
+La tabla \texttt{compra} representa las operaciones 
+de adquisición de mercancía realizadas a los 
+proveedores.
+
+Cada compra almacena su identificador, proveedor, 
+fecha de realización y monto total.
+
+La llave foránea \texttt{id\_proveedor} implementa 
+la relación de uno a muchos entre PROVEEDOR y COMPRA.
+
+Se utiliza \texttt{ON DELETE RESTRICT} para impedir 
+la eliminación de proveedores que cuenten con un 
+historial de compras.
+
+Por otra parte, la tabla \texttt{detalle\_compra} 
+implementa la relación de muchos a muchos (N:M) 
+entre COMPRA y PRODUCTO.
+
+En esta tabla se almacenan los atributos propios 
+de la relación:
+
+\begin{itemize}
+    \item Cantidad de productos adquiridos.
+    \item Precio unitario de compra.
+    \item Subtotal correspondiente al producto.
+\end{itemize}
+
+El subtotal se obtiene mediante la expresión:
+
+\[
+    S_c = q \cdot p_c
+\]
+
+Donde $q$ representa la cantidad adquirida y $p_c$ 
+el precio unitario de compra.
+
+El total de la compra se calcula como la suma de 
+todos sus subtotales:
+
+\[
+    T_c = \sum_{i=1}^{n} S_{c_i}
+\]
+
+Ambos atributos son derivados y su actualización 
+se realiza automáticamente mediante disparadores.
+
+La restricción de unicidad sobre la combinación 
+de compra y producto evita registrar el mismo 
+producto en múltiples renglones de una misma compra.
+
+\subsection{Venta}
+
+La tabla \texttt{venta} representa las operaciones 
+comerciales realizadas por la papelería, incluyendo 
+la venta de productos y la prestación de servicios.
+
+Para identificar cada operación se utiliza una 
+secuencia denominada \texttt{seq\_numero\_venta}, 
+que permite generar identificadores con un formato 
+como:
+
+\begin{center}
+    \texttt{VENT-001, VENT-002, VENT-003}
+\end{center}
+
+El atributo \texttt{id\_cliente} funciona como llave 
+foránea y admite valores nulos, permitiendo realizar 
+ventas al público general sin registrar previamente 
+al cliente.
+
+Esta característica corresponde a la participación 
+opcional de la entidad CLIENTE respecto de VENTA.
+
+La fecha se almacena mediante el tipo de dato 
+\texttt{TIMESTAMP}, permitiendo registrar tanto 
+el día como la hora de la operación.
+
+El monto total se inicializa en cero y se actualiza 
+automáticamente conforme se incorporan productos 
+o servicios a la venta.
+
+\subsection{Servicio y tarifas}
+
+La tabla \texttt{servicio} almacena el catálogo de 
+servicios ofrecidos por la papelería.
+
+Cada servicio cuenta con un identificador, nombre, 
+categoría y los atributos necesarios para determinar 
+si genera una comisión.
+
+El atributo \texttt{genera\_comision} utiliza el 
+tipo de dato \texttt{BOOLEAN}.
+
+Se establece una restricción de coherencia que 
+garantiza las siguientes condiciones:
+
+\begin{itemize}
+    \item Si el servicio genera comisión, esta debe 
+    ser mayor que cero.
+    \item Si el servicio no genera comisión, esta 
+    debe ser igual a cero.
+\end{itemize}
+
+Debido a que un servicio puede contar con diferentes 
+tarifas, se implementa la tabla 
+\texttt{servicio\_tarifa}, estableciendo una 
+relación de uno a muchos.
+
+La restricción de unicidad impide registrar una 
+misma tarifa más de una vez para el mismo servicio.
+
+\subsection{Detalle de venta de servicios}
+
+La tabla \texttt{detalle\_venta\_servicio} 
+implementa la relación de muchos a muchos entre 
+VENTA y SERVICIO.
+
+En ella se registra el monto de la operación, la 
+tarifa aplicada, la comisión aplicada y el importe 
+final cobrado al cliente.
+
+De acuerdo con las reglas de negocio adoptadas, 
+el importe cobrado se calcula mediante:
+
+\[
+    I = M + T + C
+\]
+
+Donde:
+
+\begin{itemize}
+    \item $I$: importe cobrado al cliente.
+    \item $M$: monto correspondiente al servicio.
+    \item $T$: tarifa aplicada.
+    \item $C$: comisión aplicada.
+\end{itemize}
+
+Se permite registrar un mismo servicio varias veces 
+dentro de una venta, debido a que cada operación 
+puede representar una transacción independiente.
+
+La tarifa y la comisión aplicadas se almacenan 
+en el detalle para conservar los valores utilizados 
+en cada operación comercial.
+
+\subsection{Detalle de venta de productos}
+
+La tabla \texttt{detalle\_venta\_producto} implementa 
+la relación de muchos a muchos entre VENTA y PRODUCTO.
+
+Cada registro contiene la cantidad vendida, el 
+precio unitario aplicado y el subtotal correspondiente.
+
+El subtotal se obtiene mediante:
+
+\[
+    S_v = q \cdot p_v
+\]
+
+Donde $q$ representa la cantidad vendida y $p_v$ 
+el precio unitario de venta.
+
+El almacenamiento del precio unitario en el detalle 
+permite conservar el precio utilizado durante la 
+operación, independientemente de las modificaciones 
+posteriores al catálogo de productos.
+
+Se establece una restricción de unicidad sobre la 
+combinación del producto y el número de venta, 
+evitando que un mismo producto aparezca en varios 
+renglones de una misma operación.
+
+\section{Implementación de las reglas de negocio}
+
+Con la finalidad de automatizar las operaciones 
+comerciales y garantizar la consistencia de la 
+información, se implementaron reglas de negocio 
+directamente en PostgreSQL.
+
+Para ello se utilizaron funciones desarrolladas en 
+PL/pgSQL, disparadores, vistas e índices.
+
+Estas herramientas permiten delegar a la base de 
+datos operaciones como el control del inventario, 
+el cálculo de subtotales, la actualización de 
+montos totales y la generación de reportes.
+
+\subsection{Limpieza de objetos existentes}
+
+Antes de implementar las reglas de negocio, se 
+eliminan las funciones y vistas previamente 
+existentes mediante las instrucciones:
+
+\begin{itemize}
+    \item \texttt{DROP VIEW IF EXISTS}.
+    \item \texttt{DROP FUNCTION IF EXISTS}.
+\end{itemize}
+
+La cláusula \texttt{CASCADE} permite eliminar 
+también los objetos dependientes, incluyendo los 
+disparadores asociados a las funciones.
+
+Esto facilita la actualización de las reglas de 
+negocio sin necesidad de eliminar las tablas 
+ni los registros comerciales almacenados.
+
+\subsection{Generación automática del inventario}
+
+\subsubsection{Función fn\_crear\_stock}
+
+Esta función tiene como objetivo garantizar que 
+cada producto registrado cuente con su correspondiente 
+registro dentro del inventario.
+
+Cuando se registra un producto, la función utiliza 
+el identificador contenido en \texttt{NEW.id\_producto} 
+para insertar una fila en la tabla \texttt{stock}.
+
+La cantidad inicial se establece automáticamente 
+en cero, utilizando el valor predeterminado definido 
+en la tabla.
+
+\subsubsection{Disparador trg\_crear\_stock}
+
+El disparador se ejecuta mediante el evento 
+\texttt{AFTER INSERT} sobre la tabla \texttt{producto}.
+
+La cláusula \texttt{FOR EACH ROW} indica que la 
+función se ejecutará individualmente por cada 
+producto registrado.
+
+El uso de \texttt{AFTER INSERT} garantiza que el 
+producto exista antes de crear su registro de 
+inventario, respetando la integridad referencial.
+
+Adicionalmente, se realiza una inserción para los 
+productos que existían antes de la creación del 
+disparador.
+
+La cláusula \texttt{ON CONFLICT DO NOTHING} evita 
+generar registros duplicados.
+
+\subsection{Automatización de las compras}
+
+\subsubsection{Función fn\_compra\_detalle}
+
+Esta función automatiza el cálculo del subtotal 
+de compra y la actualización de las existencias 
+del producto.
+
+Mediante la variable especial \texttt{TG\_OP} 
+se identifica el tipo de operación que originó 
+la ejecución del disparador.
+
+\paragraph{Inserción de un detalle de compra}
+
+Cuando se registra una nueva adquisición, se 
+calcula el subtotal:
+
+\[
+    S_c = q \cdot p_c
+\]
+
+Posteriormente, se incrementa el inventario:
+
+\[
+    E_{\text{nueva}} = E_{\text{actual}} + q
+\]
+
+Si el producto no cuenta con un registro de 
+inventario, se genera una excepción mediante 
+\texttt{RAISE EXCEPTION}.
+
+\paragraph{Actualización de un detalle de compra}
+
+Cuando se modifica la cantidad adquirida de un 
+mismo producto, se actualiza el inventario 
+considerando la diferencia entre la cantidad 
+nueva y la anterior:
+
+\[
+    E_{\text{nueva}} =
+    E_{\text{actual}} + (q_{\text{nueva}} -
+    q_{\text{anterior}})
+\]
+
+Si se modifica el producto asociado al detalle, 
+se descuentan las unidades del producto anterior 
+y se incrementan las existencias del nuevo producto.
+
+\paragraph{Eliminación de un detalle de compra}
+
+Cuando se elimina un detalle, se revierte la 
+entrada de mercancía previamente registrada:
+
+\[
+    E_{\text{nueva}} =
+    E_{\text{actual}} - q_{\text{anterior}}
+\]
+
+Si esta operación produce un inventario negativo, 
+la restricción de dominio de la tabla 
+\texttt{stock} impide su ejecución.
+
+\subsubsection{Disparador trg\_compra\_detalle}
+
+El disparador se ejecuta antes de las operaciones 
+\texttt{INSERT}, \texttt{UPDATE} y \texttt{DELETE} 
+sobre la tabla \texttt{detalle\_compra}.
+
+El uso de \texttt{BEFORE} permite modificar el 
+subtotal contenido en \texttt{NEW} antes de que 
+el registro sea almacenado.
+
+La función retorna \texttt{NEW} para inserciones 
+y actualizaciones, mientras que retorna 
+\texttt{OLD} para eliminaciones.
+
+\subsubsection{Función fn\_recalcular\_total\_compra}
+
+Esta función recibe como parámetro el identificador 
+de una compra y actualiza su monto total mediante 
+la suma de los subtotales asociados.
+
+\[
+    T_c = \sum_{i=1}^{n} S_{c_i}
+\]
+
+Se utiliza la función de agregación \texttt{SUM} 
+para obtener el monto acumulado.
+
+La función \texttt{COALESCE} permite establecer 
+el total en cero cuando la compra no cuenta 
+con detalles registrados.
+
+\subsubsection{Función y disparador de total de compra}
+
+La función \texttt{fn\_total\_compra} identifica 
+la operación realizada y ejecuta la función 
+encargada de recalcular el total mediante 
+la instrucción \texttt{PERFORM}.
+
+Si un detalle cambia de compra, se recalculan 
+tanto el total de la compra anterior como el 
+de la nueva compra.
+
+El disparador \texttt{trg\_total\_compra} se 
+ejecuta mediante \texttt{AFTER INSERT OR UPDATE 
+OR DELETE}.
+
+De esta manera, el cálculo se realiza después 
+de que los detalles han sido modificados.
+
+\subsection{Automatización de las ventas}
+
+\subsubsection{Función fn\_venta\_producto}
+
+Esta función implementa las reglas necesarias 
+para realizar una venta de productos, verificando 
+la disponibilidad de mercancía y actualizando 
+el inventario.
+
+\paragraph{Asignación del precio de venta}
+
+Si no se proporciona un precio unitario, la 
+función obtiene automáticamente el precio 
+registrado en el catálogo de productos.
+
+Este valor se almacena en el detalle de venta.
+
+\paragraph{Verificación de existencias}
+
+Antes de realizar la venta, se consulta la 
+cantidad disponible en la tabla \texttt{stock}.
+
+La cláusula \texttt{FOR UPDATE OF s} permite 
+bloquear temporalmente el registro de inventario 
+correspondiente, evitando que operaciones 
+concurrentes utilicen simultáneamente las 
+mismas existencias.
+
+La condición necesaria para realizar la venta es:
+
+\[
+    E_{\text{actual}} \geq q
+\]
+
+Si no se cumple esta condición, se genera una 
+excepción mediante \texttt{RAISE EXCEPTION}, 
+impidiendo la venta.
+
+\paragraph{Cálculo del subtotal}
+
+Una vez comprobada la disponibilidad, se 
+calcula el subtotal del producto:
+
+\[
+    S_v = q \cdot p_v
+\]
+
+\paragraph{Actualización del inventario}
+
+La cantidad vendida se descuenta de las 
+existencias actuales:
+
+\[
+    E_{\text{nueva}} =
+    E_{\text{actual}} - q
+\]
+
+\paragraph{Alerta de inventario bajo}
+
+Después de actualizar las existencias, se 
+verifica la siguiente condición:
+
+\[
+    E_{\text{nueva}} < E_{\text{minima}}
+\]
+
+Si se cumple, se genera un mensaje informativo 
+mediante \texttt{RAISE NOTICE}.
+
+A diferencia de una excepción, este mensaje 
+no interrumpe la operación comercial.
+
+\paragraph{Actualización y eliminación de ventas}
+
+Cuando se modifica o elimina un detalle de venta, 
+la función devuelve inicialmente al inventario 
+las unidades descontadas anteriormente.
+
+En caso de actualización, se verifica nuevamente 
+la disponibilidad y se descuenta la nueva cantidad.
+
+En caso de eliminación, únicamente se restaura 
+la mercancía correspondiente.
+
+\subsubsection{Disparador trg\_venta\_producto}
+
+Este disparador se ejecuta antes de las operaciones 
+de inserción, actualización y eliminación sobre 
+la tabla \texttt{detalle\_venta\_producto}.
+
+Su finalidad es garantizar que las reglas de 
+inventario y cálculo del subtotal se ejecuten 
+automáticamente antes de almacenar o modificar 
+cada detalle.
+
+\subsubsection{Función fn\_venta\_servicio}
+
+Esta función automatiza la prestación de servicios 
+y el cálculo del importe cobrado al cliente.
+
+Inicialmente, se verifica que el servicio exista 
+dentro del catálogo.
+
+Posteriormente, se consulta si el servicio genera 
+una comisión y se asigna el valor correspondiente.
+
+\paragraph{Determinación de la tarifa}
+
+La función contempla tres escenarios cuando 
+no se proporciona una tarifa:
+
+\begin{enumerate}
+    \item Si el servicio no tiene tarifas registradas, 
+    se asigna una tarifa de cero.
+
+    \item Si existe una única tarifa, esta se asigna 
+    automáticamente.
+
+    \item Si existen múltiples tarifas, se solicita 
+    especificar una mediante una excepción.
+\end{enumerate}
+
+Si se proporciona una tarifa explícitamente, se 
+verifica que corresponda al catálogo de tarifas 
+del servicio.
+
+Para un servicio sin tarifas registradas, solamente 
+se permite proporcionar una tarifa igual a cero.
+
+\paragraph{Determinación de la comisión}
+
+La comisión aplicada se obtiene directamente del 
+catálogo de servicios:
+
+\[
+    C_a =
+    \begin{cases}
+        C_s, & \text{si genera comisión} \\
+        0,   & \text{en caso contrario}
+    \end{cases}
+\]
+
+Donde $C_s$ representa la comisión establecida 
+para el servicio.
+
+\paragraph{Cálculo del importe cobrado}
+
+El importe final se obtiene mediante:
+
+\[
+    I = M + T_a + C_a
+\]
+
+Donde $M$ representa el monto del servicio, 
+$T_a$ la tarifa aplicada y $C_a$ la comisión 
+aplicada.
+
+A diferencia de una venta de productos, la 
+prestación de un servicio no modifica las 
+existencias del inventario.
+
+\subsubsection{Disparador trg\_venta\_servicio}
+
+El disparador ejecuta la función de venta de 
+servicios antes de insertar o actualizar un 
+registro de la tabla 
+\texttt{detalle\_venta\_servicio}.
+
+Esto permite calcular y validar los atributos 
+derivados antes de almacenar la operación.
+
+\subsubsection{Función fn\_recalcular\_total\_venta}
+
+Esta función recibe el número de venta y calcula 
+su monto total considerando tanto los productos 
+vendidos como los servicios realizados.
+
+\[
+    T_v =
+    \sum_{i=1}^{n} S_{v_i}
+    +
+    \sum_{j=1}^{m} I_j
+\]
+
+Donde:
+
+\begin{itemize}
+    \item $T_v$: total de la venta.
+    \item $S_{v_i}$: subtotal de cada producto.
+    \item $I_j$: importe cobrado por cada servicio.
+    \item $n$: número de detalles de productos.
+    \item $m$: número de detalles de servicios.
+\end{itemize}
+
+El uso de \texttt{COALESCE} permite realizar 
+ventas que contengan exclusivamente productos, 
+exclusivamente servicios o una combinación 
+de ambos.
+
+\subsubsection{Función y disparadores del total de venta}
+
+La función \texttt{fn\_total\_venta} identifica 
+la operación realizada sobre los detalles y 
+solicita el recálculo del monto total.
+
+Se implementan dos disparadores:
+
+\begin{itemize}
+    \item \texttt{trg\_total\_venta\_prod}.
+    \item \texttt{trg\_total\_venta\_serv}.
+\end{itemize}
+
+Ambos se ejecutan después de las operaciones 
+de inserción, actualización y eliminación.
+
+Si un detalle se transfiere a otra venta, 
+se actualizan los totales de ambas operaciones.
+\subsection{Implementación de vistas}
+
+Las vistas permiten simplificar consultas 
+frecuentes mediante la definición de tablas 
+virtuales construidas a partir de consultas SQL.
+
+Su utilización facilita la generación de reportes 
+y evita repetir consultas complejas desde la 
+aplicación.
+
+\subsubsection{Vista de factura de compra}
+
+La vista \texttt{vista\_factura\_compra} integra 
+la información de las siguientes tablas:
+
+\begin{itemize}
+    \item Compra.
+    \item Proveedor.
+    \item Detalle de compra.
+    \item Producto.
+\end{itemize}
+
+Mediante operaciones \texttt{JOIN}, se obtiene 
+la información del proveedor, los productos 
+adquiridos, las cantidades, los precios unitarios, 
+los subtotales y el total de la compra.
+
+Esta vista facilita la consulta de la información 
+necesaria para generar un documento con el 
+detalle de una adquisición.
+
+\subsubsection{Vista de productos con stock bajo}
+
+La vista \texttt{vista\_productos\_bajo\_stock} 
+permite identificar los productos cuyas existencias 
+se encuentran por debajo del mínimo establecido.
+
+La condición utilizada es:
+
+\[
+    E_{\text{actual}} < E_{\text{minima}}
+\]
+
+Esta consulta facilita la identificación de 
+productos que requieren reabastecimiento.
+
+\subsection{Funciones de análisis comercial}
+
+\subsubsection{Función fn\_costo\_unitario}
+
+Esta función determina el costo unitario de 
+adquisición de un producto a partir de su 
+historial de compras.
+
+Recibe como parámetros el identificador del 
+producto y, opcionalmente, una fecha de referencia.
+
+Si se proporciona una fecha, se selecciona 
+el precio correspondiente a la compra más 
+reciente realizada hasta dicha fecha.
+
+Si no existe una compra anterior a la fecha 
+indicada, se utiliza la compra más antigua 
+disponible.
+
+Cuando no se proporciona una fecha, se utiliza 
+la compra más reciente registrada.
+
+Si el producto nunca ha sido adquirido, la 
+función retorna un valor nulo.
+
+Este procedimiento constituye un criterio 
+de estimación basado en el último costo de 
+adquisición, en lugar de un método de 
+valuación como PEPS o costo promedio.
+
+\subsubsection{Función fn\_utilidad\_por\_codigo}
+
+Esta función permite obtener la utilidad 
+unitaria estimada de un producto mediante 
+su código de barras.
+
+Inicialmente, se consulta el precio de venta 
+del producto y posteriormente se obtiene su 
+costo de adquisición utilizando la función 
+\texttt{fn\_costo\_unitario}.
+
+La utilidad se calcula mediante:
+
+\[
+    U = P_v - C_u
+\]
+
+Donde:
+
+\begin{itemize}
+    \item $U$: utilidad unitaria estimada.
+    \item $P_v$: precio de venta actual.
+    \item $C_u$: costo unitario de adquisición.
+\end{itemize}
+
+Si el código de barras no existe, se genera 
+una excepción.
+
+Si el producto no cuenta con un historial 
+de compras, la función retorna un valor nulo.
+
+\subsubsection{Función fn\_ventas\_y\_ganancia\_rango}
+
+Esta función permite consultar el comportamiento 
+comercial de la papelería durante un intervalo 
+de fechas.
+
+Recibe una fecha inicial y una fecha final, 
+verificando que ambas sean válidas y que 
+la fecha inicial no sea posterior a la final.
+
+La función utiliza expresiones de tabla comunes 
+(CTE), mediante la cláusula \texttt{WITH}, 
+para calcular de manera independiente los 
+resultados correspondientes a productos y 
+servicios.
+
+\paragraph{Unidades vendidas}
+
+La cantidad total de productos vendidos se 
+obtiene mediante:
+
+\[
+    Q = \sum_{i=1}^{n} q_i
+\]
+
+\paragraph{Ganancia estimada por productos}
+
+La ganancia correspondiente a los productos 
+se calcula restando su costo de adquisición 
+al subtotal de venta:
+
+\[
+    G_p =
+    \sum_{i=1}^{n}
+    \left(S_{v_i} - q_i C_{u_i}\right)
+\]
+
+El costo utilizado corresponde al obtenido 
+por la función de costo unitario considerando 
+la fecha de la venta.
+
+\paragraph{Ganancia estimada por servicios}
+
+De acuerdo con las reglas de negocio adoptadas, 
+la ganancia correspondiente a los servicios 
+se obtiene mediante la suma de las tarifas 
+y comisiones aplicadas:
+
+\[
+    G_s =
+    \sum_{j=1}^{m}(T_{a_j} + C_{a_j})
+\]
+
+El monto principal del servicio no se considera 
+parte de la ganancia, debido a que representa 
+el importe destinado a un tercero.
+
+\paragraph{Ganancia estimada total}
+
+Finalmente, la ganancia estimada del periodo 
+se obtiene mediante:
+
+\[
+    G_t = G_p + G_s
+\]
+
+La función retorna una tabla que contiene 
+las unidades vendidas, el monto total vendido, 
+la ganancia por productos, la ganancia por 
+servicios y la ganancia estimada total.
+
+Estos resultados constituyen una estimación 
+comercial, debido a que no consideran todos 
+los gastos operativos del negocio.
+
+Asimismo, cuando no existe un costo registrado 
+para un producto, la consulta utiliza cero 
+como costo, lo que puede sobreestimar la 
+ganancia correspondiente.
+
+\subsection{Vistas para el panel de indicadores}
+
+Con la finalidad de facilitar la visualización 
+y el análisis de la información comercial, 
+se implementaron vistas destinadas a alimentar 
+un panel de indicadores o dashboard.
+
+\subsubsection{Vista de ventas contra ganancias}
+
+La vista \texttt{vista\_dash\_ventas\_vs\_ganancia} 
+agrupa las operaciones comerciales por día.
+
+Mediante funciones de agregación y expresiones 
+de tabla comunes, se calculan los montos 
+correspondientes a productos y servicios.
+
+Posteriormente, se utiliza un \texttt{FULL JOIN} 
+para integrar ambos resultados, incluyendo 
+los días en los que únicamente se vendieron 
+productos o únicamente se realizaron servicios.
+
+Esta vista permite comparar el monto vendido 
+con la ganancia estimada diariamente.
+
+\subsubsection{Vista de los diez productos más vendidos}
+
+La vista \texttt{vista\_dash\_top10\_productos} 
+identifica los diez productos con mayor cantidad 
+de unidades vendidas.
+
+Se utilizan las cláusulas:
+
+\begin{itemize}
+    \item \texttt{GROUP BY}, para agrupar los 
+    detalles correspondientes a cada producto.
+
+    \item \texttt{SUM}, para calcular las unidades 
+    vendidas y el monto generado.
+
+    \item \texttt{ORDER BY}, para ordenar los 
+    resultados de mayor a menor.
+
+    \item \texttt{LIMIT 10}, para restringir 
+    el resultado a diez productos.
+\end{itemize}
+
+En caso de empate en las unidades vendidas, 
+se utiliza el monto generado como segundo 
+criterio de ordenamiento.
+
+Esta información permite identificar los 
+artículos con mayor demanda.
+
+\subsubsection{Vista de inventario crítico}
+
+La vista \texttt{vista\_dash\_stock\_critico} 
+identifica los productos cuyas existencias 
+son inferiores al mínimo establecido.
+
+Mediante una expresión \texttt{CASE}, los 
+productos seleccionados se clasifican como:
+
+\begin{itemize}
+    \item \textbf{No disponible:} cuando la 
+    cantidad actual es igual a cero.
+
+    \item \textbf{Bajo stock:} cuando existen 
+    unidades disponibles, pero su cantidad 
+    es inferior al mínimo establecido.
+\end{itemize}
+
+Esta clasificación facilita la supervisión 
+del inventario y la planificación de compras.
+
+\subsection{Implementación de índices}
+
+Para mejorar el rendimiento de las consultas, 
+se implementaron índices sobre columnas 
+utilizadas frecuentemente en operaciones de 
+búsqueda, filtrado y combinación de tablas.
+
+Los índices se crean mediante la instrucción 
+\texttt{CREATE INDEX}.
+
+\subsubsection{Índices sobre fechas}
+
+Se crean índices sobre los atributos 
+\texttt{fecha\_venta} y \texttt{fecha\_compra}.
+
+Estos índices buscan optimizar las consultas 
+que recuperan operaciones realizadas durante 
+intervalos de fechas determinados.
+
+\subsubsection{Índices sobre llaves foráneas}
+
+PostgreSQL no genera automáticamente índices 
+para todas las llaves foráneas.
+
+Por esta razón, se implementaron índices 
+adicionales sobre columnas utilizadas para 
+relacionar clientes, proveedores, productos, 
+servicios, compras y ventas.
+
+Su finalidad es mejorar el rendimiento de 
+las operaciones \texttt{JOIN} y de las 
+consultas que utilizan estas columnas como 
+criterios de búsqueda.
+
+\subsubsection{Índice sobre el nombre del producto}
+
+Se implementa un índice sobre el atributo 
+\texttt{nombre} de la tabla \texttt{producto}.
+
+Este índice puede facilitar determinadas 
+consultas de búsqueda de artículos realizadas 
+desde el punto de venta.
+
+No se crea un índice adicional sobre el código 
+de barras, debido a que su restricción 
+\texttt{UNIQUE} ya genera automáticamente 
+un índice único.
+
+\section{Conclusión de la implementación}
+
+La implementación de funciones, disparadores, 
+vistas, restricciones e índices permite que 
+la base de datos participe activamente en 
+el cumplimiento de las reglas de negocio.
+
+La automatización de las compras y ventas 
+reduce la necesidad de realizar cálculos 
+manualmente desde la aplicación, mientras 
+que las restricciones contribuyen a garantizar 
+la integridad de la información.
+
+Asimismo, las vistas y funciones de consulta 
+facilitan el análisis de las operaciones 
+comerciales, proporcionando información 
+relevante para el control del inventario 
+y la toma de decisiones.
+\section{Matriz de pruebas}
+\label{sec:matriz_pruebas}
+
+Para validar el funcionamiento del modelo relacional, disparadores, funciones, vistas y sincronización con el tablero de visualización, se ejecutó el script de poblado actualizado y se contrastaron los resultados de la base de datos en PostgreSQL.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\begin{tabularx}{\textwidth}{|l|p{2.6cm}|X|X|p{2.2cm}|c|}
+\hline
+\textbf{ID} & \textbf{Requerimiento} & \textbf{Entrada / Caso de prueba} & \textbf{Resultado esperado} & \textbf{Resultado obtenido} & \textbf{Estado} \\
+\hline
+CP-01 & Reinicio y folio \texttt{VENT-001} & \texttt{TRUNCATE ... RESTART IDENTITY CASCADE}, \texttt{ALTER SEQUENCE seq\_numero\_venta RESTART WITH 1} e inserción de \texttt{VENT-001} a \texttt{VENT-012}. & Tablas vacías al inicio; folios generados secuencialmente de \texttt{VENT-001} a \texttt{VENT-012}. & Secuencia y folios generados sin duplicados. & \textbf{OK} \\
+\hline
+CP-02 & Catálogos, stock inicial y compras & Inserción de 6 proveedores, 10 clientes, 16 productos (\texttt{750111100001}--\texttt{750111100016}), 6 servicios y 8 compras. & Creación automática de fila en \texttt{stock} (en 0) vía \texttt{trg\_crear\_stock} y suma de compras (ej. prod. 1 con $40+25=65$). & Catálogos, filas de stock y compras cargados correctamente. & \textbf{OK} \\
+\hline
+CP-03 & Vista tipo factura de compra & Consulta \texttt{SELECT * FROM vista\_factura\_compra WHERE id\_compra = 1;} (proveedor, domicilio, productos 1, 3 y 7). & Despliegue de datos fiscales del proveedor, fecha, detalle de compra y total a pagar. & Información completa y consistente con la compra 1. & \textbf{OK} \\
+\hline
+CP-04 & Ventas y ganancia por periodo & Ejecución de \texttt{fn\_ventas\_y\_ganancia\_rango} y consulta de \texttt{vista\_dash\_ventas\_vs\_ganancia} sobre 12 ventas en 7 días. & Retorno de unidades vendidas, total vendido (productos + servicios) y ganancia estimada por fecha o rango. & Cálculos coincidentes con compras y ventas registradas. & \textbf{OK} \\
+\hline
+CP-05 & Decremento de stock, servicios y totales & Registro de \texttt{VENT-001} (12 uds. prod. 1, 25 uds. prod. 3, 5 uds. prod. 4 y servicio 1) y actualización/eliminación de detalle. & Reducción/ajuste de stock y cálculo automático de precios, tarifas, comisiones, subtotales y \texttt{total\_venta}. & Inventario, servicios y totales sincronizados automáticamente. & \textbf{OK} \\
+\hline
+CP-06 & Aborto de transacción sin stock & Intento de venta sobre producto agotado (ej. prod. 6 con existencia 0 tras \texttt{VENT-008}) o cantidad mayor al stock. & Transacción abortada (\texttt{EXCEPTION}) con bloqueo de fila (\texttt{FOR UPDATE}) sin alterar inventario ni ventas. & Operación cancelada manteniendo integridad. & \textbf{OK} \\
+\hline
+CP-07 & Alerta por debajo de \texttt{stock\_minimo} & Ejecución de \texttt{VENT-003} (prod. 13 queda en 2 de mín. 3), \texttt{VENT-004} (prod. 12 queda en 1) y \texttt{VENT-007} (prod. 15 queda en 3 de mín. 4). & Venta completada y emisión de aviso (\texttt{NOTICE}) cuando \texttt{cantidad\_actual < stock\_minimo}. & Ventas aplicadas y alertas emitidas correctamente. & \textbf{OK} \\
+\hline
+CP-08 & Stock crítico y no disponible & Consulta \texttt{SELECT * FROM vista\_dash\_stock\_critico;} tras \texttt{VENT-008} (prod. 5 y prod. 6 llegan a 0). & Listado de productos con estado \texttt{No disponible} (0 uds.) y \texttt{Bajo stock} ($< \texttt{stock\_minimo}$). & Vista muestra productos agotados y de bajo stock. & \textbf{OK} \\
+\hline
+CP-09 & Utilidad por código de barras & Llamada a \texttt{fn\_utilidad\_por\_codigo} con \texttt{'750111100001'}, \texttt{'750111100016'} (sin compras) y código inexistente. & Utilidad unitaria según última compra, \texttt{NULL} si no tiene compras y excepción si el código no existe. & Cálculo y validaciones ejecutados correctamente. & \textbf{OK} \\
+\hline
+CP-10 & Índices y vistas del dashboard & \texttt{EXPLAIN ANALYZE} sobre columna indexada (\texttt{fecha\_venta} / \texttt{cod\_barras}) y consulta de las vistas del dashboard. & Uso de índices B-tree en el plan de ejecución y vistas listas para actualizar Power BI. & Índices empleados y vistas verificadas. & \textbf{OK} \\
+\hline
+\end{tabularx}
+\caption{Matriz de pruebas sobre la base de datos poblada.}
+\label{tab:matriz_pruebas_papeleria}
+\end{table}
+
+\subsection{Detalle de pruebas por requerimiento del proyecto}
+
+Las pruebas de \texttt{CP-01} a \texttt{CP-10} se ejecutaron sobre la base de datos en PostgreSQL para validar cada requerimiento funcional y técnico del proyecto. Las pruebas que implicaron modificaciones de datos o simulación de escenarios se encapsularon en bloques \texttt{BEGIN} seguidos de \texttt{ROLLBACK}, registrando las salidas en \emph{Data Output} y \emph{Messages} para conservar la base limpia tras cada validación.
+
+\begin{itemize}
+    \item \textbf{Reinicio, folios secuenciales y catálogos (\texttt{CP-01} y \texttt{CP-02}):} Se verificó el reinicio limpio de tablas y secuencias con formato \texttt{VENT-001} a \texttt{VENT-012}, así como la carga de proveedores, clientes, productos, servicios y compras. Se comprobó que el disparador \texttt{trg\_crear\_stock} genera automáticamente el registro en \texttt{stock} en cero al insertar un producto y que las compras acumulan existencias correctamente.
+    \item \textbf{Vista tipo factura de compra (\texttt{CP-03}):} Se consultó \texttt{vista\_factura\_compra} para una compra específica, validando que se presenten los datos del proveedor, su domicilio desglosado, los productos adquiridos, cantidades, precios y el total a pagar.
+    \item \textbf{Ventas y ganancia por fecha o periodo (\texttt{CP-04}):} Se probaron \texttt{fn\_ventas\_y\_ganancia\_rango} y \texttt{vista\_dash\_ventas\_vs\_ganancia} sobre las ventas registradas, contrastando el monto vendido (productos y servicios) frente a la ganancia estimada en una fecha o rango.
+    \item \textbf{Actualización de inventario, servicios y totales (\texttt{CP-05}):} Sobre \texttt{VENT-001} se probaron inserciones, actualizaciones y eliminaciones en el detalle para confirmar el recálculo automático de subtotales, importes de servicios y \texttt{total\_venta}, junto con el ajuste del inventario. Mediante una consulta comparativa \emph{antes}/\emph{después} antes del \texttt{ROLLBACK}, se observó que el total de \texttt{VENT-001} pasó de \texttt{1408.00} a \texttt{793.00} y que las existencias de los productos \texttt{1} y \texttt{3} se ajustaron conforme a la operación.
+    \item \textbf{Aborto de transacción sin existencias suficientes (\texttt{CP-06}):} Se intentó registrar ventas con cantidades superiores al stock disponible o sobre productos agotados, verificando el bloqueo de fila (\texttt{FOR UPDATE}) y la cancelación de la operación mediante excepción sin alterar ventas ni inventario.
+    \item \textbf{Alerta por debajo del stock mínimo (\texttt{CP-07}):} Se probó una venta que deja a un producto por debajo de su \texttt{stock\_minimo} (por ejemplo, el producto \texttt{1} quedando en \texttt{1} unidad frente a un mínimo de \texttt{3}), confirmando la emisión del aviso \texttt{NOTICE} en \emph{Messages} y la existencia resultante en \emph{Data Output} antes de revertir con \texttt{ROLLBACK}.
+    \item \textbf{Productos agotados o con bajo stock (\texttt{CP-08}):} Se validó \texttt{vista\_dash\_stock\_critico} para identificar los artículos sin existencias (\texttt{No disponible}, con \texttt{0} unidades) y aquellos por debajo del umbral mínimo (\texttt{Bajo stock}).
+    \item \textbf{Cálculo de utilidad por código de barras (\texttt{CP-09}):} Se evaluó \texttt{fn\_utilidad\_por\_codigo} con códigos de barras válidos (con compras registradas), con productos sin historial de compra (retorno \texttt{NULL}) y con códigos inexistentes (manejo de excepción).
+    \item \textbf{Índices y vistas del dashboard (\texttt{CP-10}):} Mediante \texttt{EXPLAIN (ANALYZE)} sobre \texttt{cod\_barras} se comprobó el uso del índice (\texttt{Index Scan using producto\_cod\_barras\_key} con tiempo de ejecución de \texttt{0.072 ms}), y se consultaron las vistas del tablero como \texttt{vista\_dash\_top10\_productos} para verificar su disponibilidad de cara a la visualización.
+\end{itemize}
+
+\subsection{Evidencias de ejecución}
+
+A continuación se presentan las capturas representativas obtenidas durante la validación de los casos de prueba.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP05.png}
+    \caption{Comparativa antes/después en \texttt{CP-05}.}
+    \label{fig:mpCP05}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP06.png}
+    \caption{Aborto de transacción sin stock en \texttt{CP-06}.}
+    \label{fig:mpCP06}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP07.png}
+    \caption{Aviso de stock bajo en \texttt{CP-07} (parte 1).}
+    \label{fig:mpCP07_1}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP07-2.png}
+    \caption{Resultado de existencias en \texttt{CP-07} (parte 2).}
+    \label{fig:mpCP07_2}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP10-1.png}
+    \caption{Plan con índice en \texttt{CP-10} (\texttt{EXPLAIN ANALYZE}).}
+    \label{fig:mpCP10_1}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{mpCP10-2.png}
+    \caption{Consulta de vista del tablero en \texttt{CP-10}.}
+    \label{fig:mpCP10_2}
+  \end{minipage}
+\end{figure}
+ 
+% ════════════════════════════════════════════════════════════════════════════ % 
+\section{Aplicación}
+\label{sec:aplicacion}
+
+El componente de aplicación consiste en un tablero analítico conectado a las vistas de PostgreSQL para apoyar el seguimiento operativo y comercial de la papelería. Cada gráfica resume un indicador clave definido en el proyecto a partir de los datos vigentes en la base:
+
+\begin{itemize}
+    \item \textbf{Ventas diarias vs. ganancia real (\texttt{vista\_dash\_ventas\_vs\_ganancia}):} Contrasta el monto total vendido por día frente a la ganancia real estimada, permitiendo identificar los días de mayor movimiento comercial y la rentabilidad efectiva de las operaciones registradas.
+    \item \textbf{Top 10 de productos más vendidos (\texttt{vista\_dash\_top10\_productos}):} Muestra los diez artículos con mayor volumen o desempeño de ventas, facilitando la identificación de los productos de mayor demanda en el catálogo.
+    \item \textbf{Productos no disponibles o con bajo stock (\texttt{vista\_dash\_stock\_critico}):} Agrupa los productos agotados (existencia igual a cero) y aquellos que se encuentran por debajo de su \texttt{stock\_minimo}, orientando las decisiones de reabastecimiento con proveedores.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{dash_ventas_ganancia.png}
+    \caption{Ventas diarias frente a ganancia real.}
+    \label{fig:dash_ventas_ganancia}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,keepaspectratio]{dash_top10.png}
+    \caption{Top 10 de productos más vendidos.}
+    \label{fig:dash_top10}
+  \end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.65\textwidth,keepaspectratio]{dash_stock_critico.png}
+  \caption{Productos no disponibles o con bajo stock.}
+  \label{fig:dash_stock_critico}
+\end{figure}
+% ════════════════════════════════════════════════════════════════════════════ % 
+
+\section{Checklist de despliegue}
+\label{sec:checklist_despliegue}
+
+Para replicar y operar el sistema de la papeler\'ia (base de datos en PostgreSQL local y tablero anal\'itico en Power BI Desktop) en un equipo o entorno distinto al de desarrollo, se pueden seguir los pasos en el siguiente orden:
+
+\begin{enumerate}
+    \item \textbf{Preparaci\'on del entorno de software}
+    \begin{itemize}
+        \item[\textbf{[ ]}] Instalar PostgreSQL y una herramienta cliente (\texttt{psql} o \texttt{pgAdmin}) en el equipo destino.
+        \item[\textbf{[ ]}] Instalar Power BI Desktop y verificar el acceso a la instancia local de PostgreSQL.
+        \item[\textbf{[ ]}] Obtener la carpeta del proyecto con los scripts SQL (\texttt{.sql}), el archivo del tablero (\texttt{.pbix}) y las evidencias correspondientes.
+    \end{itemize}
+
+    \item \textbf{Creaci\'on y configuraci\'on de la base de datos}
+    \begin{itemize}
+        \item[\textbf{[ ]}] Crear una base de datos vac\'ia en PostgreSQL con codificaci\'on \texttt{UTF8}.
+        \item[\textbf{[ ]}] Confirmar los par\'ametros de conexi\'on (\texttt{host}, \texttt{puerto}, nombre de base de datos, usuario y contrase\~na) y los privilegios del usuario sobre el esquema.
+    \end{itemize}
+
+    \item \textbf{Despliegue de estructura, l\'ogica y datos}
+    \begin{itemize}
+        \item[\textbf{[ ]}] Ejecutar el script de definici\'on de tablas, llaves primarias, llaves for\'aneas y restricciones \texttt{CHECK} (incluida la validaci\'on de \texttt{importe\_cobrado} en \texttt{detalle\_venta\_servicio}).
+        \item[\textbf{[ ]}] Ejecutar el script de funciones, disparadores (\texttt{triggers}) y vistas anal\'iticas (\texttt{vista\_dash\_ventas\_vs\_ganancia}, \texttt{vista\_dash\_top10\_productos} y \texttt{vista\_dash\_stock\_critico}).
+        \item[\textbf{[ ]}] Ejecutar el script de carga inicial o datos de prueba y comprobar que no existan errores ni fallos de integridad.
+    \end{itemize}
+
+    \item \textbf{Verificaci\'on funcional en base de datos}
+    \begin{itemize}
+        \item[\textbf{[ ]}] Consultar las tablas principales y las tres vistas anal\'iticas para confirmar que devuelven registros coherentes.
+        \item[\textbf{[ ]}] Ejecutar pruebas de reglas de negocio y restricciones dentro de bloques \texttt{BEGIN ... ROLLBACK} para validar el comportamiento del sistema sin alterar los datos cargados.
+    \end{itemize}
+
+    \item \textbf{Conexi\'on y validaci\'on del tablero en Power BI}
+    \begin{itemize}
+        \item[\textbf{[ ]}] Abrir el archivo \texttt{.pbix} y actualizar la configuraci\'on de origen de datos hacia la base de datos local de PostgreSQL del nuevo equipo.
+        \item[\textbf{[ ]}] Ejecutar \textbf{Actualizar} (\textit{Refresh}) y verificar que las gr\'aficas del dashboard carguen sin errores y coincidan con los resultados obtenidos en SQL.
+    \end{itemize}
+\end{enumerate}
+
+% ════════════════════════════════════════════════════════════════════════════ % 
+\section{Conclusiones}
+
+\subsection*{Buendía Méndez Erick Isaac}
+
+Trabajar en este proyecto de la cadena de papeler\'ias me dej\'o claro que dise\~nar una base de datos no es solo acomodar tablas y ponerles llaves, sino pensar desde el principio c\'omo se comporta la operaci\'on real cuando hay movimientos constantes. Desde los diagramas MER y MR hasta la implementaci\'on de tablas, disparadores, funciones, vistas e \'indices en PostgreSQL, pude notar c\'omo cada pieza depende directamente de las dem\'as. A nivel personal, enfrent\'e dificultades y retos importantes al no estar familiarizado previamente con \texttt{pgAdmin} ni con Power BI para armar el dashboard, adem\'as de que el uso de \textit{triggers} y funciones en SQL represent\'o un aprendizaje exigente porque antes solo hab\'ia trabajado en creaci\'on de tablas y tareas similares. A ello se sum\'o el reto de mantener alineados los modelos, los requerimientos y el c\'odigo SQL (cuidando aspectos como los folios \texttt{VENT-001}, el domicilio desglosado y la relaci\'on entre productos, compras y servicios) y de probar escenarios l\'imite o de fallo, como ventas sin existencia suficiente o la coincidencia en totales y ganancias. Considero que un gran acierto fue comentar la l\'ogica y las reglas de negocio con el equipo para definir bien la base de datos e ir revisando cada paso prob\'andolo directamente en el sistema, lo cual me dej\'o la satisfacci\'on de haber construido una soluci\'on integral y funcional en equipo.
+
+\subsection*{González Villegas Ellyoth}
+Este proyecto me sirvió para aterrizar muchos de los temas del curso en un problema práctico que se parece bastante a lo que pasa en un negocio de verdad, donde conviven la venta de artículos, las compras a proveedores y los servicios. Al meterme en la parte de las reglas de negocio y la programación en PostgreSQL, entendí mucho mejor el peso que tienen los triggers y las restricciones para mantener los datos limpios sin depender de que el usuario haga todo bien a mano. Uno de los retos más grandes para mí fue pensar en los casos límite y en las operaciones simultáneas, como bloquear el inventario para no vender de más, revisar las alertas cuando baja el stock o asegurar que los montos, tarifas y comisiones de los servicios se calcularan sin inconsistencias. Hubo ajustes que tuvimos que revisar varias veces porque un cambio en una regla afectaba a otra parte del flujo, pero eso mismo nos obligó a ser más ordenados. Un acierto importante de la brigada fue repartirnos bien el trabajo y apoyarnos cuando salía algún error en las pruebas para resolverlo rápido. En lo personal, me llevo un aprendizaje muy sólido sobre cómo proteger la integridad de la información y hacer que la base de datos responda de forma confiable.
+
+\subsection*{Torres Mayen Gerardo}
+Participar en el desarrollo de este sistema me ayudó a ver con mayor claridad cómo se conectan el diseño de la base de datos, las consultas analíticas y la presentación de los resultados para el dashboard y la exposición. No basta con guardar los datos; también importa mucho cómo se consultan, qué tan rápido responden y cómo se presentan para que quien toma decisiones entienda qué está pasando en el negocio. Lo que más me costó fue cuadrar bien las consultas de utilidad, los reportes por rango de fechas y las vistas del dashboard con los datos de prueba, además de decidir qué índices convenía poner y justificar por qué. A veces un cálculo parecía sencillo en papel, pero al revisarlo con distintos movimientos de compra y venta salían matices que había que ajustar con cuidado. Como acierto, destaco el esfuerzo del equipo por probar las consultas, revisar los entregables y dejar todo bien organizado en el repositorio junto con la documentación. Al cerrar este proyecto, me queda la satisfacción de haber cumplido con lo pedido y de haber ganado seguridad para trabajar con bases de datos relacionales en proyectos más grandes.
+
+...
+ 
+\end{document}

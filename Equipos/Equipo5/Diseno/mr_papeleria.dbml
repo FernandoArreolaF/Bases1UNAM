@@ -1,0 +1,135 @@
+// ============================================================
+// MR - Papelería (alineado con tablasPapeleria.sql)
+// ============================================================
+
+Table proveedor {
+  id_proveedor int [pk, increment]
+  nombre varchar(100) [not null]
+  razon_social varchar(150) [not null]
+  estado varchar(50) [not null, note: 'Estado del domicilio']
+  cp varchar(10) [not null]
+  colonia varchar(100) [not null]
+  calle varchar(100) [not null]
+  numero varchar(20) [not null]
+}
+
+Table proveedor_telefono {
+  id_proveedor_telefono int [pk, increment]
+  id_proveedor int [not null]
+  telefono varchar(20) [not null]
+
+  indexes {
+    (id_proveedor, telefono) [unique, name: 'uq_proveedor_telefono']
+  }
+}
+
+Table cliente {
+  id_cliente int [pk, increment]
+  nombre varchar(150) [not null]
+  rfc varchar(13) [not null, unique]
+  estado varchar(50) [not null, note: 'Estado del domicilio']
+  cp varchar(10) [not null]
+  colonia varchar(100) [not null]
+  calle varchar(100) [not null]
+  numero varchar(20) [not null]
+  email varchar(100) [not null]
+}
+
+Table producto {
+  id_producto int [pk, increment]
+  cod_barras varchar(50) [not null, unique]
+  nombre varchar(100) [not null]
+  marca varchar(80) [not null]
+  descripcion text
+  precio_venta numeric(10,2) [not null]
+  url_foto text
+  unidad_de_medida varchar(30) [not null]
+  categoria varchar(50) [not null]
+  stock_minimo int [not null, default: 3]
+}
+
+Table stock {
+  id_producto int [pk]
+  cantidad_actual int [not null, default: 0]
+}
+
+Table compra {
+  id_compra int [pk, increment]
+  id_proveedor int [not null]
+  fecha_compra date [not null, default: `current_date`]
+  total_compra numeric(10,2) [not null, default: 0, note: 'Derivado (trigger)']
+}
+
+Table detalle_compra {
+  id_detalle_compra int [pk, increment]
+  id_compra int [not null]
+  id_producto int [not null]
+  cantidad int [not null]
+  p_unitario_compra numeric(10,2) [not null]
+  subtotal_compra numeric(10,2) [not null, default: 0, note: 'Derivado (trigger)']
+
+  indexes {
+    (id_compra, id_producto) [unique, name: 'uq_compra_producto']
+  }
+}
+
+Table venta {
+  numero_venta varchar(20) [pk, note: 'Formato VENT-001 (secuencia)']
+  id_cliente int [note: 'Opcional: venta sin cliente']
+  fecha_venta timestamp [not null, default: `now()`]
+  total_venta numeric(10,2) [not null, default: 0, note: 'Derivado (trigger)']
+}
+
+Table servicio {
+  id_servicio int [pk, increment]
+  nombre varchar(100) [not null]
+  categoria varchar(50) [not null]
+  genera_comision boolean [not null, default: false]
+  comision numeric(10,2) [not null, default: 0, note: 'Monto fijo en pesos']
+}
+
+Table servicio_tarifa {
+  id_servicio_tarifa int [pk, increment]
+  id_servicio int [not null]
+  tarifa numeric(10,2) [not null]
+
+  indexes {
+    (id_servicio, tarifa) [unique, name: 'uq_servicio_tarifa']
+  }
+}
+
+Table detalle_venta_servicio {
+  id_venta_servicio int [pk, increment]
+  numero_venta varchar(20) [not null]
+  id_servicio int [not null]
+  monto numeric(10,2) [not null]
+  tarifa_aplicada numeric(10,2) [not null]
+  comision_aplicada numeric(10,2) [not null]
+  importe_cobrado numeric(10,2) [not null, note: 'Derivado: monto + tarifa + comision']
+}
+
+Table detalle_venta_producto {
+  id_venta_producto int [pk, increment]
+  numero_venta varchar(20) [not null]
+  id_producto int [not null]
+  cantidad int [not null, default: 1]
+  precio_unitario_venta numeric(10,2) [not null]
+  subtotal_articulo numeric(10,2) [not null, default: 0, note: 'Derivado (trigger)']
+
+  indexes {
+    (id_producto, numero_venta) [unique, name: 'uq_producto_venta']
+  }
+}
+
+// ---------------- RELACIONES ----------------
+Ref: proveedor_telefono.id_proveedor > proveedor.id_proveedor [delete: cascade, update: cascade]
+Ref: compra.id_proveedor > proveedor.id_proveedor [delete: restrict, update: cascade]
+Ref: stock.id_producto - producto.id_producto [delete: cascade, update: cascade]
+Ref: detalle_compra.id_compra > compra.id_compra [delete: cascade, update: cascade]
+Ref: detalle_compra.id_producto > producto.id_producto [delete: restrict, update: cascade]
+Ref: venta.id_cliente > cliente.id_cliente [delete: restrict, update: cascade]
+Ref: servicio_tarifa.id_servicio > servicio.id_servicio [delete: cascade, update: cascade]
+Ref: detalle_venta_servicio.numero_venta > venta.numero_venta [delete: cascade, update: cascade]
+Ref: detalle_venta_servicio.id_servicio > servicio.id_servicio [delete: restrict, update: cascade]
+Ref: detalle_venta_producto.numero_venta > venta.numero_venta [delete: cascade, update: cascade]
+Ref: detalle_venta_producto.id_producto > producto.id_producto [delete: restrict, update: cascade]
