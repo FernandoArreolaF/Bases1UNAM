@@ -1,0 +1,11 @@
+.DS_Store
+
+# archivos que genera LaTeX al compilar
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
